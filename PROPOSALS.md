@@ -5,6 +5,11 @@ the looper then marks it `promoted` or `declined` here with the date.
 
 ## Open
 - **<title>** (<date>, <issue/run link>): <what and why>
+- **build.lock: the tacplus 2.8 line** (2026-12-01, #34): #34 moved `build_image:` to the 2.7 line
+  (`build:2.7`/`2.7.2`, `20261201-b0bbae9`), as it asked. tacplus v2.8.0 was released the same day (12:41Z,
+  `Latest`) and `build:2.8`/`2.8.0` are already published, so the pin is one line behind again; the relock moves
+  only within a line. The next move is the same mechanical one, to the 2.8 line's newest build by digest, on the
+  full gates.
 - **CI: an advisory scan of the resolved dependency trees** (2026-10-28, #10): a workflow that resolves the
   `lang.*` pins in `dependencies.yaml` (for Java, a throwaway `pom.xml` and `mvn dependency:list`, plugins
   excluded) and queries OSV (`https://api.osv.dev/v1/querybatch`) for the resolved artifacts, transitive ones
