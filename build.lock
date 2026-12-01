@@ -1,5 +1,5 @@
-# The build image of tacplus-dev/fleet-dev, by digest (#24; looper#71): tacplus build 2.6 at v2.6.13's digest (#29),
+# The build image of tacplus-dev/fleet-dev, by digest (#24; looper#71): tacplus build 2.7 at v2.7.2's digest (#34),
 # the image cloud's and cluster's gates run in, which has every tool this repository's gates (gates.yaml) need: Node,
 # Java and Maven, cargo and protoc. It is no tacplus project, so it has no tacplus.lock; the build pipeline reads
 # this pin the way it reads one. A new digest is a change like any other: it lands on the full gates.
-build_image: ghcr.io/tacplus-dev/tacplus/build:20261130-d295f75@sha256:f83126b0713f2f3444ca6dd6bb01f648242735bc578d95bc38211f5b9bff0d6c
+build_image: ghcr.io/tacplus-dev/tacplus/build:20261201-b0bbae9@sha256:43dbe999db8090cfbb0eed5a0a5cf5970f6d75c6662fc4647111b10a5e08ada8
