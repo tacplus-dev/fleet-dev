@@ -3,6 +3,11 @@
 The deployment repo of the dev fleet: the small cluster the new design is proven on, with
 doppelganger as the first service built outside the platform tree.
 
+It is becoming the test fleet of tacplus-dev (#3): every service in a throwaway cluster for each run, with
+its own OIDC provider, and the end-to-end suite run against it. [docs/test-fleet.md](docs/test-fleet.md) is
+the design and each part's state. The first part is the test IdP, [testidp/](testidp/README.md), which
+`checks/testidp.sh` tests.
+
 `fleet.yaml` names the registries this fleet trusts, the tacplus floor, and every service the
 fleet runs with the repo implementing it. `dependencies.yaml` holds the language and tool pins for
 everything generated from the fleet's merged protos. `tacplus fleet build` resolves it all and
@@ -30,6 +35,6 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
-`build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
+`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.

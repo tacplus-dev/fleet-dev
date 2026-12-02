@@ -1,0 +1,64 @@
+{
+  "realms": [
+    {
+      "name": "google",
+      "clients": [{"client_id": "fleet-dev"}],
+      "users": [
+        {"username": "ada@alpha.test", "claims": {
+          "sub": "110000000000000000001", "email": "ada@alpha.test", "email_verified": true, "hd": "alpha.test",
+          "name": "Ada Alpha", "given_name": "Ada", "family_name": "Alpha"
+        }},
+        {"username": "una@personal.test", "claims": {
+          "sub": "110000000000000000002", "email": "una@personal.test", "email_verified": false,
+          "name": "Una Personal", "given_name": "Una", "family_name": "Personal"
+        }},
+        {"username": "gone@personal.test", "claims": {
+          "sub": "110000000000000000003", "email": "gone@personal.test", "email_verified": true,
+          "name": "Gone Personal"
+        }}
+      ]
+    },
+    {
+      "name": "microsoft",
+      "jwks_alg": false,
+      "tid_issuer": true,
+      "clients": [{"client_id": "fleet-dev"}],
+      "users": [
+        {"username": "ada@alpha.test", "claims": {
+          "sub": "aDaPaIrWiSe0000000000000000000000000000001", "ver": "2.0",
+          "tid": "a1fa0000-0000-4000-8000-0000000a1fa0", "oid": "a1fa0000-0000-4000-8000-000000000ada",
+          "preferred_username": "ada@alpha.test", "email": "ada@alpha.test", "xms_edov": true, "name": "Ada Alpha"
+        }},
+        {"username": "bo@beta.test", "claims": {
+          "sub": "bOpAiRwIsE00000000000000000000000000000002", "ver": "2.0",
+          "tid": "be7a0000-0000-4000-8000-0000000be7a0", "oid": "be7a0000-0000-4000-8000-0000000000b0",
+          "preferred_username": "bo@beta.test", "email": "bo@beta.test", "xms_edov": true, "name": "Bo Beta"
+        }},
+        {"username": "nomail@beta.test", "claims": {
+          "sub": "nOmAiLpAiRwIsE000000000000000000000000003", "ver": "2.0",
+          "tid": "be7a0000-0000-4000-8000-0000000be7a0", "oid": "be7a0000-0000-4000-8000-000000000a11",
+          "preferred_username": "nomail@beta.test", "name": "No Mail"
+        }},
+        {"username": "max@personal.test", "claims": {
+          "sub": "mAxPaIrWiSe0000000000000000000000000000004", "ver": "2.0",
+          "tid": "9188040d-6c67-4c5b-b112-36a304b66dad", "oid": "00000000-0000-0000-0000-00000000000a",
+          "preferred_username": "max@personal.test", "email": "max@personal.test", "name": "Max Personal"
+        }}
+      ]
+    },
+    {
+      "name": "apple",
+      "clients": [{"client_id": "dev.tacplus.fleet-dev", "apple": {"team_id": "TESTTEAM01", "key_id": "TESTKEY001"}}],
+      "users": [
+        {"username": "cy@personal.test", "claims": {
+          "sub": "000000.c0000000000000000000000000000001.0000", "email": "cy@personal.test",
+          "email_verified": true, "is_private_email": false, "real_user_status": 2
+        }},
+        {"username": "rae@personal.test", "claims": {
+          "sub": "000000.ae000000000000000000000000000002.0000", "email": "k7q2xw9mzp@privaterelay.appleid.test",
+          "email_verified": true, "is_private_email": true, "real_user_status": 2
+        }}
+      ]
+    }
+  ]
+}

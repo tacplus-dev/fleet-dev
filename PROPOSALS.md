@@ -156,5 +156,28 @@ the looper then marks it `promoted` or `declined` here with the date.
 - **Move `@apollo/server` back to a `^` range** (2026-11-12, #26): it is pinned at 5.5.1 because 5.5.2 caps
   `@graphql-tools/utils` below 12.0.2. Watch apollographql/apollo-server for a release that lifts the cap
   (after #8232), and go back to `^` with that release as the floor.
+- **The test fleet's next parts** (2026-12-02, #3): #3's first change is the test IdP (`testidp/`) and the design,
+  docs/test-fleet.md. Its next runs bring the deploy tree (the operator built against `build/proto`, its render with
+  deploymentproxy and the tenants), the cluster job (kind on the autoscaled runner), the suite, and the triggers.
+  Also `fleet.yaml`'s missing services: tenantecho (the service-to-service case), coop and pigeon, and redo.
+  #3 lists letsencrypt "in a test mode", but Jody took it out of the fleet on #1 (2026-11-07): certificates come
+  from the pipeline, and here from the run's CA. STATE.md is not updated by #3's first change: main-green
+  (0bf0494) still has the template, and main has #1's STATE.md, so any edit conflicts at merge. It follows once
+  main-green has #1.
+- **seatrials' test IdP could be this one** (2026-12-02, #3): tacplus-dev/fleet-seatrials `test-idp/` is Keycloak,
+  and its Test Apple uses a static secret, because Keycloak does not take Apple's ES256 client-secret JWT. Its JWKS
+  always names `alg`, and it has one issuer per realm. So seatrials cannot test oauth's Apple path, its JWKS
+  without `alg`, or its `issuer_template` against the test IdP. `testidp/` produces all three. seatrials would
+  still need TLS in front of it (its haproxy) and the removed-user case (`gone@personal.test`), which `testidp/`
+  does not have yet. That is a seatrials feature, for its looper to propose.
+- **The test IdP's own image, published** (2026-12-02, #3): the cluster job builds `testidp/Dockerfile` for each
+  run. If seatrials or fleetbox take it up, a release workflow publishing it to ghcr, public, by tag, would save
+  each of them the build.
+- **A workflow for `checks/testidp.sh`** (2026-12-03, #3): the other checks each have one under `.github/workflows/`;
+  the test IdP's check runs in the full gate set only, because origin refuses the looper's credential any change
+  under `.github/workflows/`. A person with the workflows permission adds `.github/workflows/testidp-check.yml`, as
+  `rust-check.yml` is: `on: push` to main and `pull_request`, `permissions: contents: read`, one job on
+  `ubuntu-latest` (it has cargo and openssl) that checks out with
+  `actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0` and runs `checks/testidp.sh`.
 
 ## Promoted / declined
