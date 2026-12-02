@@ -13,7 +13,9 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # Crates the resolved pins must not contain, each with its advisory.
-denied="pin-utils RUSTSEC-2026-0441"
+denied="pin-utils RUSTSEC-2026-0441
+unsafe-libyaml RUSTSEC-2024-0449
+serde_yaml deprecated, its repository archived (#13)"
 
 # The lang.rust.dependencies block, one "name = "=version"" per line.
 deps=$(awk '
