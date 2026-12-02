@@ -8,6 +8,7 @@ Decided to become THE self-contained test fleet for tacplus-dev: every service, 
 
 ## Next
 - Nothing unblocked: every approved issue is blocked (see Later).
+- Inherited (looper#264): Retire GitHub Actions here: planning-files.yml and the four checks go to the build pipeline (looper#18) (#47), the other half of tacplus-dev/looper#18, which is approved; its approval came with it (looper#342). The looper, 2026-12-02.
 
 ## Later
 - Move the fleet to tacplus 2.4 (#1): blocked on the 2.4 floor in blobstore#1, coop#1, doppelganger#1, kmaker#1, letsencrypt#1, opa#1, operator#1, pigeon#1, tenantecho#1.
