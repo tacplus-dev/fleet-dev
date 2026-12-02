@@ -10,6 +10,9 @@ the looper then marks it `promoted` or `declined` here with the date.
   `Latest`) and `build:2.8`/`2.8.0` are already published, so the pin is one line behind again; the relock moves
   only within a line. The next move is the same mechanical one, to the 2.8 line's newest build by digest, on the
   full gates.
+  Filed as a bug, #42 (2026-12-02, nightly scan): `2.8` is `20261202-7b5a97d` (sha256:94122edc…) today, and
+  tacplus-dev/tacplus#1205 reports release/2.7's build red at 1ce1c7b, tonight's 2.7 relock target. A move to the
+  next line still needs an issue each time; a relock that follows the latest line, not the pinned one, would not.
 - **CI: an advisory scan of the resolved dependency trees** (2026-10-28, #10): a workflow that resolves the
   `lang.*` pins in `dependencies.yaml` (for Java, a throwaway `pom.xml` and `mvn dependency:list`, plugins
   excluded) and queries OSV (`https://api.osv.dev/v1/querybatch`) for the resolved artifacts, transitive ones
