@@ -85,11 +85,19 @@ the looper then marks it `promoted` or `declined` here with the date.
   could run a jar goal and fail on any aircompressor below 2.0.3 in its realm.
   maven-jar-plugin 3.5.1 (2026-07-19) is past it: plexus-archiver 4.12.0, plexus-utils 4.0.3, no aircompressor, so
   jar needs neither override at 3.5.1 (#27, 2026-11-17). maven-plugin-plugin still does.
-- **Release-line pins need the 2.6 floor, not 2.4** (2026-10-29, #2): `version: "MAJOR.MINOR"` in `fleet.yaml`
-  and the version/image digest in `fleet.lock` come from tacplus#180, which ships in 2.6.0 (tacplus#213, not
-  yet released). #1 moves the floor to 2.4 only, so #2 still cannot relock after #1 closes. #1 could target 2.6
-  instead, or a 2.6 floor move could follow it. The relock also needs a token with `read:packages`: the service
-  images are private ghcr packages, and the looper's token has only `repo` and `workflow`.
+- **Release-line pins need the 2.6 floor, not 2.4** (2026-10-29, #2): settled by Jody on #1 (2026-11-07): #1
+  pins every service by release line (`version: "0.1"`) and absorbs #2. #1 (2026-12-02) moved the floor to 2.8
+  (blobstore's v0.1.15 declares it) and relocked with `images: source`.
+- **Drop `images: source` once the release images are published** (2026-12-02, #1): stratum, oauth, blobstore,
+  messaging and mailbox publish no `ghcr.io/tacplus-dev/<repo>` image yet (stratum#3, oauth#5, blobstore#2,
+  messaging#2, mailbox#2), and opa and eventbus publish only their newer lines (0.3, 0.2), not 0.1. So #1 locked
+  the fleet by release tag, the tacplus bridge seatrials uses (roadmap decisions/ci-on-gitlab-2026-10-27.md,
+  2026-11-22 addendum). Once each line the fleet runs has its image, public or readable by the tacplus-reader App,
+  delete the line and relock, so `fleet.lock` records every image by digest.
+- **Every service but blobstore, messaging and mailbox has a newer release line** (2026-12-02, #1):
+  `tacplus fleet build --check` lists kernel 0.2, opa 0.3, gateway 0.3, stratum 0.2, eventbus 0.2, oauth 0.2,
+  llmproxy 0.2 and doppelganger 0.2. A new minor is a `fleet.yaml` change; Jody set "0.1" on #1, so moving the
+  lines (and to which) is a decision of its own.
 - **The deploy tree is not in this repo** (2026-10-29, #2): #1 and #2 cite `images/build.sh`, `images/pins.yaml`
   and `deploy/build-operator.sh`, but main has none of them and no deploy docs. Image pull secrets for the private
   release images (#2's note: in every namespace running them, including the tenant namespaces nsproxy creates)

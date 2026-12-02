@@ -1,9 +1,14 @@
 # State: fleet-dev
 
-Overwritten to stay current (loopers and agents). Last updated: <date> by <who>.
+Overwritten to stay current (loopers and agents). Last updated: 2026-12-02 by looper (#1).
 
-- **Version / line:** <vX.Y.Z> (<release link>); tacplus floor <X.Y>
-- **Works:** <what is in and working>
-- **Released / deployed:** <where each version runs>
-- **Known gaps:** <...>
-- **Blocked on:** <issues>
+- **Version / line:** no release (no vX.Y.Z tag); tacplus floor 2.8
+- **Works:** `tacplus fleet build` (2.8.0) resolves the eleven services on their 0.1 lines (kernel, opa, gateway,
+  stratum, eventbus, oauth, blobstore, messaging, mailbox, llmproxy, doppelganger) and the launcher 0.1, and writes
+  `fleet.lock` and `build/proto` (#1); the gates of `gates.yaml` (node, plugins, shade, rust) in the image
+  `build.lock` pins
+- **Released / deployed:** nothing from this repository; deploys stay with the hub
+- **Known gaps:** `images: source`: five services publish no release image yet, so `fleet.lock` records no image
+  digests (PROPOSALS.md); every service but blobstore, messaging and mailbox has a newer line than 0.1; the deploy
+  tree (operator build, image pins) is not here (#3)
+- **Blocked on:** nothing

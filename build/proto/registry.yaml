@@ -1,0 +1,61 @@
+# Managed by tacplus — do not edit IDs manually.
+registries:
+    - https://github.com/tacplus-dev/registry.git
+services:
+    - name: blobstore
+      id: 58
+      contract: https://github.com/tacplus-dev/blobstore.git
+      visibility: public
+    - name: doppelganger
+      id: 101
+      contract: https://github.com/tacplus-dev/doppelganger.git
+      visibility: public
+    - name: eventbus
+      id: 18
+      contract: https://github.com/tacplus-dev/eventbus.git
+      visibility: public
+    - name: gateway
+      id: 7
+      contract: https://github.com/tacplus-dev/gateway.git
+      visibility: public
+    - name: kernel
+      id: 8
+      tenant_slice_field: 1
+      contract: https://github.com/tacplus-dev/kernel.git
+      visibility: public
+    - name: llmproxy
+      id: 75
+      contract: https://github.com/tacplus-dev/llmproxy.git
+      visibility: public
+    - name: mailbox
+      id: 55
+      contract: https://github.com/tacplus-dev/mailbox.git
+      visibility: public
+    - name: messaging
+      id: 53
+      contract: https://github.com/tacplus-dev/messaging.git
+      visibility: public
+    - name: oauth
+      id: 21
+      tenant_slice_field: 3
+      contract: https://github.com/tacplus-dev/oauth.git
+      visibility: public
+    - name: opa
+      id: 29
+      tenant_slice_field: 2
+      contract: https://github.com/tacplus-dev/opa.git
+      visibility: public
+    - name: stratum
+      id: 34
+      tenant_slice_field: 4
+      contract: https://github.com/tacplus-dev/stratum.git
+      visibility: public
+vservices:
+    - name: proxypolicy
+      field_id: 45
+      contract: https://github.com/tacplus-dev/kernel.git
+      visibility: public
+    - name: query
+      field_id: 71
+      contract: https://github.com/tacplus-dev/stratum.git
+      visibility: public
