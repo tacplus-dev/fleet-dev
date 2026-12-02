@@ -1,6 +1,24 @@
 # The gate map of tacplus-dev/fleet-dev (#24; tacplus-dev/looper README: Gates scaled to the diff): the gates a land
-# and the build pipeline run, in the image build.lock pins, with no Docker and no credential. One set, full: the
-# checks of checks/, as the workflows of .github/workflows run them.
+# and the build pipeline run, in the image build.lock pins, with no Docker and no credential. Each check of checks/
+# is a set of its own (#47: they replace the workflows of .github/workflows), called for by its own files; full runs
+# them all, and the pins they all read (dependencies.yaml) and the image (build.lock) call for it.
 full:
   run: checks/node.sh && checks/plugins.sh && checks/shade.sh && checks/rust.sh
   minutes: 30
+  paths: [/dependencies.yaml, /build.lock]
+node:
+  run: checks/node.sh
+  minutes: 5
+  paths: [/checks/node.sh, /checks/node/]
+plugins:
+  run: checks/plugins.sh
+  minutes: 5
+  paths: [/checks/plugins.sh, /checks/plugins/, /checks/lib/]
+shade:
+  run: checks/shade.sh
+  minutes: 5
+  paths: [/checks/shade.sh, /checks/shade/, /checks/lib/]
+rust:
+  run: checks/rust.sh
+  minutes: 15
+  paths: [/checks/rust.sh]
