@@ -23,3 +23,5 @@ Append-only: add entries at the end, never edit or remove one (CI enforces it). 
 - 2026-11-29 looper issue Pinned images behind their lines: relock (build.lock: ghcr.io/tacplus-dev/tacplus/build:20261128-7319ce5 → ghcr.io/tacplus-dev/tacplus/build:20261128-336b3fa) (#37)
 - 2026-11-29 looper issue Build image: docker-buildx in every tacplus build 2.6 image vendors containerd v2.4.1 (CVE-2026-95839, HIGH); relock once tacplus 2.6 ships buildx 0.39.1 (#30)
 - 2026-11-30 looper issue Pinned images behind their lines: relock (build.lock: ghcr.io/tacplus-dev/tacplus/build:20261128-336b3fa → ghcr.io/tacplus-dev/tacplus/build:20261129-d295f75) (#38)
+- 2026-12-01 looper issue build.lock follows the tacplus 2.6 line; 2.7 is released (v2.7.0), and its build image waits on v2.7.1 (#34)
+- 2026-12-01 looper issue Pinned images behind their lines: relock (build.lock: ghcr.io/tacplus-dev/tacplus/build:20261129-d295f75 → ghcr.io/tacplus-dev/tacplus/build:20261130-d295f75) (#39)
