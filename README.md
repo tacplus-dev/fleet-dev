@@ -30,6 +30,14 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
-`build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
+`tools.go` is Go 1.26, at least the `go` directive of every module the `lang.go` pins resolve (#7). Besides
+the direct pins, `lang.go` pins three transitive modules as floors past their advisories (#12): go-jose/v4
+4.1.6 (grpc), quic-go 0.59.1 (gin 1.12.0 asks for 0.59.0) and xz 0.5.17 (dsnet/compress 0.0.1, its newest
+release). opa 1.23.0 brings otel 1.47.0 and klauspost/compress 1.20.4, and no containerd. A floor holds only
+in a module that has it in its build graph: `go mod tidy` drops the require of one nothing imports.
+`checks/go.sh` resolves the `lang.go` pins as exact requires on `tools.go` and fails if a module needs a newer
+Go, if the graph has one of the modules it floors below its fix, or if the pins do not build together.
+
+`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
