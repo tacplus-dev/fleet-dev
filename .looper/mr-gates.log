@@ -1,0 +1,15 @@
+the local build of fleet-dev 76f134e, the gates full on base 0bf0494, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/fleet-dev/runs/20261203T015611Z-issue-13/builds/20261203T015710Z-109113812.log
+it is waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: fleet-seatrials#117 802c215, fleet-dev#13 1dddd1f
+[2026-12-03T02:07:11Z] waiting for the local build's verdict: running since 10m
+[2026-12-03T02:17:11Z] waiting for the local build's verdict: running since 20m
+[2026-12-03T02:27:11Z] waiting for the local build's verdict: running since 30m
+[2026-12-03T02:37:11Z] waiting for the local build's verdict: running since 40m
+[2026-12-03T02:47:11Z] waiting for the local build's verdict: running since 50m
+[2026-12-03T02:57:11Z] waiting for the local build's verdict: running since 1h
+[2026-12-03T03:07:11Z] waiting for the local build's verdict: running since 1h10m
+[2026-12-03T03:17:12Z] waiting for the local build's verdict: running since 1h20m
+[2026-12-03T03:27:12Z] waiting for the local build's verdict: running since 1h31m
+[2026-12-03T03:37:13Z] waiting for the local build's verdict: running since 1h41m
+[2026-12-03T03:47:13Z] waiting for the local build's verdict: running since 1h51m
+[2026-12-03T03:57:13Z] waiting for the local build's verdict: running since 2h1m
+[2026-12-03T04:07:13Z] waiting for the local build's verdict: running since 2h11m
