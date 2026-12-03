@@ -1,0 +1,12 @@
+the local build of fleet-dev a50902d, the gates full on base 0bf0494, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/fleet-dev/runs/20261203T011938Z-issue-3/builds/20261203T012224Z-2912314378.log
+it is waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: cluster#85 27dd223, looper#373 3b1a417
+[2026-12-03T01:32:25Z] waiting for the local build's verdict: running since 10m
+[2026-12-03T01:42:25Z] waiting for the local build's verdict: running since 20m
+[2026-12-03T01:52:25Z] waiting for the local build's verdict: running since 30m
+[2026-12-03T02:02:25Z] waiting for the local build's verdict: running since 40m
+it took build slot 1 of 2 after 2606s waiting
+verdict: success: the gates full passed
+remote: 
+remote: Create a pull request for 'looper/mr-fleet-dev-3' on GitHub by visiting:        
+remote:      https://github.com/tacplus-dev/fleet-dev/pull/new/looper/mr-fleet-dev-3        
+remote: 

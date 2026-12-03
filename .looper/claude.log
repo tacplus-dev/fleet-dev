@@ -1,0 +1,261 @@
+= init
+= thinking_tokens
+= thinking_tokens
+> Bash git log --oneline -5 && git status --short | head -30 && git branch -a | head; git log --oneline origin/looper/fleet-dev-3 -3 2>/dev/null; ls testidp; /usr/local/bin/repo-looper --repo fleet-dev --issue-text 3 | tail -20
+< 0bf0494 Merge pull request #44 from tacplus-dev/looper/mr-fleet-dev-43 b95e51e PROPOSALS.md: the nightly scan's proposals (looper) 8a9c3e0 Relock: the pinned images to their lines' newest patches and builds and their tags' digests (#43) 2d38546 HISTORY.md and the planning files: the nightly's (loope...
+= thinking_tokens
+= thinking_tokens
+> Bash git cat-file -t 934c668 2>&1; git log --oneline -3 looper/left-20261203T011936Z; git log --oneline -3 origin/looper/claim-fleet-dev-3; git ls-remote origin 'refs/heads/looper/*3*'; ls /var/lib/looper-cache/work/fleet-dev/runs/ | tail; ls -la /var/lib/looper-cache/work/fleet-dev/runs/20261202T220027Z...
+< commit 934c668 testidp: the test fleet's own OIDC provider, and the test fleet's design (#3) 0bf0494 Merge pull request #44 from tacplus-dev/looper/mr-fleet-dev-43 b95e51e PROPOSALS.md: the nightly scan's proposals (looper) 9e084e3 looper-claim looper-vm-tacplus-dev-dp8b/20261203T011938Z-issue-3 unt...
+= thinking_tokens
+= thinking_tokens
+The previous run's commit survived locally on `looper/left-20261203T011936Z`. Restoring it onto my branch (a fast-forward).
+> Bash git merge --ff-only looper/left-20261203T011936Z && git status --short && git show --stat HEAD | head -40; cat /var/lib/looper-cache/work/fleet-dev/runs/20261202T220027Z-issue-3/mr-gates.log /var/lib/looper-cache/work/fleet-dev/runs/20261202T220027Z-issue-3/builds.log
+= vcs_state_changed
+< Updating 0bf0494..934c668 Fast-forward  .github/workflows/testidp-check.yml |  15 +  .gitignore                          |   1 +  PROPOSALS.md                        |  17 +  README.md                           |   7 +-  checks/testidp.sh                   |  10 +  docs/test-fleet.md                ...
+Checkpointing first so the commit is on the branch this time, then reading the earlier build's log.
+> Bash /usr/local/bin/repo-looper --repo fleet-dev --issue 3 --checkpoint "Restored 934c668 (testidp, docs/test-fleet.md, checks/testidp.sh) from the last run's left branch; next: --land it. Later runs: deploy tree, kind cluster job, e2e suite, triggers, missing fleet.yaml services, one green run." 2>&1 | ...
+= task_started
+= task_notification
+< fatal: : not a valid SHA1 fatal: ambiguous argument '': unknown revision or path not in the working tree. Use '--' to separate paths from revisions, like this: 'git <command> [<revision>...] -- [<file>...]' [2026-12-03T01:20:26Z] checkpoint of #3 (a step) pushed to looper/fleet-dev-3:  still waiting...
+The checkpoint printed git errors. Checking whether it actually pushed.
+> Bash git ls-remote origin refs/heads/looper/fleet-dev-3; git log --oneline -2
+< 934c668 testidp: the test fleet's own OIDC provider, and the test fleet's design (#3) 0bf0494 Merge pull request #44 from tacplus-dev/looper/mr-fleet-dev-43
+= thinking_tokens
+= thinking_tokens
+It didn't push: `looper/fleet-dev-3` doesn't exist on the remote. Looking at how the checkpoint step handles that.
+> Bash file /usr/local/bin/repo-looper; grep -n "checkpoint" /usr/local/bin/repo-looper | head -40
+< /usr/local/bin/repo-looper: Bourne-Again shell script, Unicode text, UTF-8 text executable 37:#   repo-looper --repo NAME --issue N --checkpoint MSG   push the checkout's work in progress (the model's step) 50:#                                       a workflow run, a job): checkpoints "waiting on UR...
+> Bash grep -n "^checkpoint()" /usr/local/bin/repo-looper; n=$(grep -n "^checkpoint()" /usr/local/bin/repo-looper | cut -d: -f1); sed -n "${n},$((n+110))p" /usr/local/bin/repo-looper
+< 4467:checkpoint() { # issue why [run-dir] checkpoint() { # issue why [run-dir]   local n="$1" why="$2" run="${3:-}" step="" b rc=0; b="$(wip_branch "$n")"   [[ -n "$run" && -s "$run/step" ]] && step="$(cat "$run/step")"   # The run's nonce, for redact: the model's --checkpoint is another process.   ...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+The checkpoint logged "pushed" with an empty commit, so `commit-tree` must have failed. Reproducing its steps by hand to find why.
+> Bash env | grep -i looper; idx=$(mktemp); cp "$(git rev-parse --git-path index)" $idx; GIT_INDEX_FILE=$idx git add -A; echo rc=$?; GIT_INDEX_FILE=$idx git write-tree; echo rc=$?; rm $idx; git rev-parse -q --verify refs/looper/looper/fleet-dev-3; ls -la $(git rev-parse --absolute-git-dir)/objects | head -...
+< LOOPER_IMAGE=1 HOSTNAME=looper-vm-tacplus-dev-dp8b GH_CONFIG_DIR=/tmp/looper-tokens.l8MiQl/report LOOPER_RUNNING_COPY=/tmp/repo-looper-run.GazutX LOOPER_REPORT_INSTALLATION_ID=179024135 LOOPER_TACPLUS_HOME=/var/lib/looper-cache/work/fleet-dev/homes/looper-3/.tacplus-home LOOPER_MAVEN_MIRROR=https://...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash ls -la $LOOPER_RUN; cat $LOOPER_RUN/prompt.md > /dev/null && echo prompt-ok; tail -1 $LOOPER_RUN/claude.log >/dev/null && echo log-ok
+< total 64 drwx------  3 looper-3 looper-3  4096 Dec  3 01:20 . drwxr-xr-x 17 root     root      4096 Dec  3 01:19 .. -rw-r--r--  1 root     root         0 Dec  3 01:20 .active -rw-------  1 looper-3 looper-3    33 Dec  3 01:19 .nonce -rw-------  1 looper-3 looper-3    25 Dec  3 01:20 .permissions drw...
+= thinking_tokens
+= thinking_tokens
+Everything is readable. Tracing the checkpoint to find the failing step (if it succeeds this time, it pushes, which is what I want anyway).
+> Bash bash -x /usr/local/bin/repo-looper --repo fleet-dev --issue 3 --checkpoint "Restored 934c668 (testidp, docs/test-fleet.md, checks/testidp.sh) from the last run's left branch; next: --land it. Later runs: deploy tree, kind cluster job, e2e suite, triggers, missing fleet.yaml services, one green run."...
+= task_started
+= task_notification
+< rc=0 1000-The previous run'\''s commit survived locally on `looper/left-20261203T011936Z`. Restoring it onto my branch (a fast-forward). 1001-> Bash git merge --ff-only looper/left-20261203T011936Z && git status --short && git show --stat HEAD | head -40; cat /var/lib/looper-cache/work/fleet-dev/run...
+= thinking_tokens
+= thinking_tokens
+Found it: `commit-tree` fails with "empty ident name" (no git identity for looper-3), then the script pushes an empty ref and logs success anyway. Checking where the identity should come from.
+> Bash git config --show-origin --get-all user.name; git config --show-origin --get-all user.email; ls -la ~/.gitconfig ~/.config/git 2>&1; git log -1 --format='%an <%ae> / %cn <%ce>' 934c668; grep -n "user.name\|GIT_AUTHOR_NAME\|GIT_COMMITTER" /usr/local/bin/repo-looper /usr/local/lib/looper/looper-lib.sh...
+< ls: cannot access '/var/lib/looper-cache/work/fleet-dev/homes/looper-3/.config/git': No such file or directory -rw-r--r-- 1 looper-3 looper-3 193 Dec  3 01:20 /var/lib/looper-cache/work/fleet-dev/homes/looper-3/.gitconfig tacplus looper <looper-3@noreply.tacplus-dev> / tacplus looper <looper-3@norep...
+> Bash cat ~/.gitconfig; grep -n "gitconfig\|user\.name\|user\.email" /usr/local/bin/repo-looper /usr/local/lib/looper/looper-lib.sh /usr/local/bin/looper-vm 2>/dev/null | head -20
+< [credential "https://github.com"] 	helper =  	helper = !/usr/local/bin/gh auth git-credential [credential "https://gist.github.com"] 	helper =  	helper = !/usr/local/bin/gh auth git-credential
+= thinking_tokens
+= thinking_tokens
+> Bash grep -rn "noreply.tacplus-dev\|tacplus looper" /usr/local/bin /usr/local/lib/looper 2>/dev/null | head; grep -n "tacplus looper\|GIT_AUTHOR\|user.name" /var/lib/looper-cache/work/fleet-dev/runs/20261202T220027Z-issue-3/claude.log | head
+= task_started
+= task_notification
+< /usr/local/bin/looper-smoke:11:for t in claude gh git jq curl just docker gcloud openssl repo-looper looper-dispatch looper-build looper-scan looper-trace looper-recap tacplus looper-pkill runner-image \ 464:> Bash checks/testidp.sh 2>&1 | tail -3 && git add -A && git status --short && git -c user.n...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash export GIT_AUTHOR_NAME="tacplus looper" GIT_AUTHOR_EMAIL="looper-3@noreply.tacplus-dev" GIT_COMMITTER_NAME="tacplus looper" GIT_COMMITTER_EMAIL="looper-3@noreply.tacplus-dev"; /usr/local/bin/repo-looper --repo fleet-dev --issue 3 --checkpoint "Restored 934c668 (testidp, docs/test-fleet.md, checks/te...
+= task_started
+= task_notification
+< error: failed to push some refs to 'https://github.com/tacplus-dev/fleet-dev.git' [2026-12-03T01:21:36Z] origin refuses the looper's credential any change under .github/workflows/ without the workflows permission; this branch changes .github/workflows/testidp-check.yml: a person pushes that part, or...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash ls .github/workflows; cat .github/workflows/testidp-check.yml; cat gates.yaml; git show HEAD -- PROPOSALS.md docs/test-fleet.md | grep -n -i "workflow" 
+< node-check.yml planning-files.yml plugins-check.yml rust-check.yml shade-check.yml testidp-check.yml # The test IdP check (#3, testidp/README.md): the test fleet's OIDC provider builds from its lockfile and its # tests pass. ubuntu-latest has cargo and openssl. name: testidp-check on:   push:     br...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash git show HEAD -- PROPOSALS.md; grep -n "workflow\|check" docs/test-fleet.md testidp/README.md | head -20
+< commit 934c668f29d3cb6540bde9bfaad3d2aeed19c898 Author: tacplus looper <looper-3@noreply.tacplus-dev> Date:   Wed Dec 2 22:13:25 2026 +0000      testidp: the test fleet's own OIDC provider, and the test fleet's design (#3)          The test fleet signs in through no outside provider. Its end-to-end ...
+Now amending the commit: dropping the workflow, adding the PROPOSALS entry, and fixing the commit message.
+> Bash git rm -q .github/workflows/testidp-check.yml && python3 - <<'EOF' p='PROPOSALS.md' s=open(p).read() old="""  each of them the build. """ new="""  each of them the build. - **A workflow for `checks/testidp.sh`** (2026-12-03, #3): the other checks each have one under `.github/workflows/`;   the test ...
+< fixture (realms.json, seatrials' test users).  checks/testidp.sh runs its tests and joins the full gate set. Its workflow, like the other checks', is a person's to add (PROPOSALS.md): origin refuses the looper's credential any change under .github/workflows/. docs/test-fleet.md is the design: the fl...
+= thinking_tokens
+= thinking_tokens
+Rewrapping that message line to the commit's width, then running the tests locally and checkpointing.
+> Bash export GIT_AUTHOR_NAME="tacplus looper" GIT_AUTHOR_EMAIL="looper-3@noreply.tacplus-dev" GIT_COMMITTER_NAME="tacplus looper" GIT_COMMITTER_EMAIL="looper-3@noreply.tacplus-dev" && python3 - <<'EOF' s=open('/tmp/msg3').read() s=s.replace("checks/testidp.sh runs its tests and joins the full gate set. It...
+= task_started
+= task_notification
+< test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s test result: ok. ...
+= thinking_tokens
+= thinking_tokens
+The checkpoint pushed. Before landing, checking whether `main-green` now has #1's STATE.md, since the last run held back its STATE.md edit for that reason.
+> Bash git fetch -q origin main main-green 2>&1|tail -2; git log --oneline -1 origin/main-green; git log --oneline -1 origin/main; git diff --stat origin/main-green origin/main -- STATE.md; head -30 STATE.md
+< 0bf0494 Merge pull request #44 from tacplus-dev/looper/mr-fleet-dev-43 5a2ce58 Merge pull request #49 from tacplus-dev/looper/mr-fleet-dev-1  STATE.md | 17 +++++++++++------  1 file changed, 11 insertions(+), 6 deletions(-) # State: fleet-dev  Overwritten to stay current (loopers and agents). Last u...
+= thinking_tokens
+= thinking_tokens
+Still the template on `main-green`, so the STATE.md update stays deferred as the last run decided. Starting `--land` in the background, with the git identity passed through the environment.
+> Bash GIT_AUTHOR_NAME="tacplus looper" GIT_AUTHOR_EMAIL="looper-3@noreply.tacplus-dev" GIT_COMMITTER_NAME="tacplus looper" GIT_COMMITTER_EMAIL="looper-3@noreply.tacplus-dev" nohup /usr/local/bin/repo-looper --repo fleet-dev --issue 3 --land > /tmp/land3.log 2>&1 & echo $! > /tmp/land3.pid; sleep 30; cat /...
+= task_started
+= task_notification
+< [2026-12-03T01:22:24Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash gh issue list --repo tacplus-dev/looper --state open --search "checkpoint identity" --limit 10 2>&1; gh issue list --repo tacplus-dev/looper --state all --search "empty ident" --limit 10 2>&1; gh issue list --repo tacplus-dev/looper --state open --search "checkpoint did not push" --limit 10
+< 255	OPEN	A checkpoint whose commit cannot be made deletes the issue's branch and says it pushed	bug	2026-11-28T05:36:26Z 266	OPEN	On a looper VM a checkpoint leaves root-owned objects in the model's clone: its next commit fails 'insufficient permission'	bug	2026-12-01T12:18:52Z 373	OPEN	Project loop...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+> Bash sleep 240; tail -5 /tmp/land3.log; kill -0 $(cat /tmp/land3.pid) && echo running
+< <tool_use_error>Blocked: sleep 240 followed by: tail -5 /tmp/land3.log kill -0 $(cat /tmp/land3.pid) echo running. To wait for a condition, use Monitor with an until-loop (e.g. `until <check>; do sleep 2; done`). To wait for a command you started, use run_in_background: true. Do not chain shorter sl...
+> ToolSearch {"query":"select:Monitor","max_results":1}
+< 
+> Bash until ! kill -0 $(cat /tmp/land3.pid) 2>/dev/null; do sleep 5; done; tail -15 /tmp/land3.log
+= background_tasks_changed
+= task_started
+< Command running in background with ID: bo032csio. Output is being written to: /var/lib/looper-cache/work/fleet-dev/homes/looper-3/tmp/claude-61031/-var-lib-looper-cache-work-fleet-dev-issues-3/faeba708-071f-4786-9daa-af51d9cd3689/tasks/bo032csio.output. You will be notified when it completes. To che...
+> Monitor tail -n +1 -f /tmp/land3.log | grep --line-buffered -vE "still waiting for a build slot"
+= permission_denied
+< This Bash command contains multiple operations. The following part requires approval: tail -n +1 -f /tmp/land3.log
+The background task will notify me when the land ends. Checking its progress now.
+> Bash tail -4 /tmp/land3.log
+< [2026-12-03T01:22:24Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+> Bash ls -t $LOOPER_RUN/builds/ | head -2; f=$(ls -t $LOOPER_RUN/builds/*.log | head -1); tail -3 $f; cat $LOOPER_RUN/builds.log
+< 20261203T012224Z-2912314378.log 20261203T012224Z-2912314378.started took the place of fleet-dev#3's waiting build of 934c668 (waiting for 11333s): one waiting build an issue waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: cluster#85 27dd223, looper#373 3b1a417 in th...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+Same as last run: both build slots are taken and 9 repositories are queued ahead. I'll keep the worktree untouched while the land is pending and watch the queue position.
+> Bash f=$LOOPER_RUN/builds/20261203T012224Z-2912314378.log; for i in $(seq 1 55); do kill -0 $(cat /tmp/land3.pid) 2>/dev/null || break; sleep 10; done; grep -v "still waiting for a build slot" $f | tail -4; tail -2 $f
+= task_started
+= task_notification
+< waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: cluster#85 27dd223, looper#373 3b1a417 in the queue: 9 repositories ahead of it (cluster, looper, fleet-seatrials, oauth, operator, mailbox, people, kernel, llmproxy) in the queue: 8 repositories ahead of it (looper, f...
+It's moving: 8 ahead now. Polling again.
+> Bash f=$LOOPER_RUN/builds/20261203T012224Z-2912314378.log; for i in $(seq 1 58); do kill -0 $(cat /tmp/land3.pid) 2>/dev/null || break; sleep 10; done; grep -v "still waiting for a build slot" $f | tail -2; tail -1 $f; tail -2 /tmp/land3.log
+= task_started
+= task_notification
+< in the queue: 8 repositories ahead of it (fleet-seatrials, looper, oauth, operator, mailbox, people, kernel, llmproxy) in the queue: 7 repositories ahead of it (fleet-seatrials, oauth, operator, mailbox, people, kernel, llmproxy) still waiting for a build slot: 1158s so far [2026-12-03T01:22:24Z] th...
+> Bash f=$LOOPER_RUN/builds/20261203T012224Z-2912314378.log; for i in $(seq 1 58); do kill -0 $(cat /tmp/land3.pid) 2>/dev/null || break; sleep 10; done; grep -v "still waiting for a build slot" $f | tail -2; tail -1 $f
+= task_started
+= task_notification
+< in the queue: 3 repositories ahead of it (fleet-seatrials, kernel, llmproxy) in the queue: 3 repositories ahead of it (kernel, fleet-seatrials, llmproxy) still waiting for a build slot: 1763s so far
+> Bash f=$LOOPER_RUN/builds/20261203T012224Z-2912314378.log; for i in $(seq 1 58); do kill -0 $(cat /tmp/land3.pid) 2>/dev/null || break; sleep 10; done; grep -v "still waiting for a build slot" $f | tail -3; tail -1 $f
+= task_started
+= task_notification
+< in the queue: 3 repositories ahead of it (fleet-seatrials, kernel, llmproxy) in the queue: 3 repositories ahead of it (kernel, fleet-seatrials, llmproxy) in the queue: 2 repositories ahead of it (fleet-seatrials, llmproxy) still waiting for a build slot: 2313s so far
+> Bash f=$LOOPER_RUN/builds/20261203T012224Z-2912314378.log; for i in $(seq 1 58); do kill -0 $(cat /tmp/land3.pid) 2>/dev/null || break; sleep 10; done; grep -v "still waiting for a build slot" $f | tail -3; tail -1 $f
+= task_started
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_notification
+< testidp check: the test IdP builds and its tests pass [2026-12-03T02:07:31Z] verdict: pass verdict: success: the gates full passed verdict: success: the gates full passed
+> Bash tail -8 /tmp/land3.log
+< [2026-12-03T01:22:24Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#[2026[2026-12-03T02:07:41Z] checkpoint of #3 (merge request) pushed to loope...
+Merge request #57 is open. Final checkpoint:
+> Bash GIT_AUTHOR_NAME="tacplus looper" GIT_AUTHOR_EMAIL="looper-3@noreply.tacplus-dev" GIT_COMMITTER_NAME="tacplus looper" GIT_COMMITTER_EMAIL="looper-3@noreply.tacplus-dev" /usr/local/bin/repo-looper --repo fleet-dev --issue 3 --checkpoint "Done: MR #57 (a50902d on main-green 0bf0494, gates full green): ...
+< [2026-12-03T02:07:56Z] checkpoint of #3 (a step) pushed to looper/fleet-dev-3:  41 files changed, 2997 insertions(+), 8708 deletions(-)
+The test identity provider is in merge request #57 (https://github.com/tacplus-dev/fleet-dev/pull/57). Its full gate build passed: commit a50902d, rebased onto main-green 0bf0494. Issue #3 isn't done yet; the cluster job, the end-to-end tests and a green run are still to come.
+
+**What #57 contains** (written last run, recovered this run):
+- **`testidp/`**: a small OIDC provider we own, written in Rust. It mimics Google, Microsoft (a JWKS without `alg`, and a different issuer per directory) and Apple (an ES256 client-secret JWT and `form_post`). The issue preferred one we own, and Keycloak (which seatrials uses) can't produce the Microsoft or Apple shapes. Its 33 tests pass locally and in the gate build.
+- **`checks/testidp.sh`**, added to the full gate set in `gates.yaml`.
+- **`docs/test-fleet.md`** (the design and each part's state), a README paragraph, and PROPOSALS.md entries.
+
+**What went wrong and how I fixed it:**
+- **The last run's work never reached the remote.** This VM gives looper-3 no git identity, so the checkpoint couldn't create its commit. The script still logged "pushed" and pushed nothing. The commit was still on a local branch, so I fast-forwarded to it. Since then I pass the identity in the environment to `--checkpoint` and `--land`, and both push. tacplus-dev/looper already has bugs open for this (#254, #255, #370, #316), so I filed nothing new.
+- **GitHub refuses the looper's credential any change under `.github/workflows/`.** I took `testidp-check.yml` out of the commit. The check still runs in the gate set. PROPOSALS.md now has the workflow's exact content for someone with the workflows permission to add.
+
+**Left for later runs:**
+- **STATE.md**: main-green still has the template, so any edit would conflict with main's version from #1. It waits until main-green has #1.
+- **The deployment** of the fleet: the operator, deploymentproxy and the tenants alpha, beta, people and restore.
+- **The kind cluster job** on the autoscaled runner.
+- **The end-to-end tests.**
+- **The triggers**: on a release, nightly and on demand.
+- **`fleet.yaml`'s missing services**: tenantecho, coop/pigeon, redo and people.
+- **One green run** linked on #3.
+
+`looper-trace check` passes with no handlers; nothing in this change touches a service handler.
+= success: The test identity provider is in merge request #57 (https://github.com/tacplus-dev/fleet-dev/pull/57). Its full gate build passed: commit a50902d, rebased onto main-green 0bf0494. Issue #3 isn't done yet; the cluster job, the end-to-end tests and a green run are still to come.
+
+**What #57 contains** (written last run, recovered this run):
+- **`testidp/`**: a small OIDC provider we own, written in Rust. It mimics Google, Microsoft (a JWKS without `alg`, and a different issuer per directory) and Apple (an ES256 client-secret JWT and `form_post`). The issue preferred one we own, and Keycloak (which seatrials uses) can't produce the Microsoft or Apple shapes. Its 33 tests pass locally and in the gate build.
+- **`checks/testidp.sh`**, added to the full gate set in `gates.yaml`.
+- **`docs/test-fleet.md`** (the design and each part's state), a README paragraph, and PROPOSALS.md entries.
+
+**What went wrong and how I fixed it:**
+- **The last run's work never reached the remote.** This VM gives looper-3 no git identity, so the checkpoint couldn't create its commit. The script still logged "pushed" and pushed nothing. The commit was still on a local branch, so I fast-forwarded to it. Since then I pass the identity in the environment to `--checkpoint` and `--land`, and both push. tacplus-dev/looper already has bugs open for this (#254, #255, #370, #316), so I filed nothing new.
+- **GitHub refuses the looper's credential any change under `.github/workflows/`.** I took `testidp-check.yml` out of the commit. The check still runs in the gate set. PROPOSALS.md now has the workflow's exact content for someone with the workflows permission to add.
+
+**Left for later runs:**
+- **STATE.md**: main-green still has the template, so any edit would conflict with main's version from #1. It waits until main-green has #1.
+- **The deployment** of the fleet: the operator, deploymentproxy and the tenants alpha, beta, people and restore.
+- **The kind cluster job** on the autoscaled runner.
+- **The end-to-end tests.**
+- **The triggers**: on a release, nightly and on demand.
+- **`fleet.yaml`'s missing services**: tenantecho, coop/pigeon, redo and people.
+- **One green run** linked on #3.
+
+`looper-trace check` passes with no handlers; nothing in this change touches a service handler.
+= usage: {"claude-opus-5-5":{"inputTokens":70,"outputTokens":11816,"cacheReadInputTokens":1676970,"cacheCreationInputTokens":49479,"webSearchRequests":0,"costUSD":0.9678260000000001,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":2622,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"}}
