@@ -1,0 +1,16 @@
+# The security findings fleet-dev accepts, in the form looper-scan reads (tacplus-dev/looper#49: exactly id,
+# reason, decided_by and expires, YYYY-MM-DD, and an optional where, a path or a path glob the entry accepts its
+# id in, looper#182). An expired entry fails the checks again.
+#
+# RUSTSEC-2026-0543 (chrono is unmaintained: informational, no vulnerability, no patched version), decided on #35
+# (Jody, 2026-11-26): the Rust tacplus 2.7 generates no longer uses chrono, and pbjson-types and prost-wkt-types,
+# which pulled it, left lang.rust (checks/rust.sh denies them). chrono stays pinned in dependencies.yaml for the
+# services on the MCP path alone: rmcp (modelcontextprotocol/rust-sdk) requires chrono 0.4 with no feature that
+# turns it off, and oauth, messaging and mailbox resolve rmcp. Drop the pin and this entry once an rmcp release
+# lets chrono go, or no service of this fleet uses rmcp.
+exceptions:
+  - id: RUSTSEC-2026-0543
+    reason: "chrono 0.4 (unmaintained, no patched version) pinned in lang.rust for the rmcp path only: rmcp (modelcontextprotocol/rust-sdk) requires chrono with no feature that turns it off; no other pin pulls it (#35)"
+    decided_by: "jodydadescott (hub, tacplus-dev/fleet-dev#35, 2026-11-26)"
+    where: dependencies.yaml
+    expires: 2027-03-03
