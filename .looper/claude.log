@@ -1,0 +1,72 @@
+= init
+= thinking_tokens
+= thinking_tokens
+> Bash git status --short && git diff --stat && git diff && cat checks/java.sh && git log --oneline -3
+<  M PROPOSALS.md  M README.md  M dependencies.yaml  M gates.yaml ?? checks/java.sh  PROPOSALS.md      | 7 +++++++  README.md         | 7 ++++++-  dependencies.yaml | 2 +-  gates.yaml        | 2 +-  4 files changed, 15 insertions(+), 3 deletions(-) diff --git a/PROPOSALS.md b/PROPOSALS.md index 38e8cc...
+> Bash /usr/local/bin/repo-looper --repo fleet-dev --issue-text 11 | tail -20
+< <</issue-text nonce=[redacted]>>  <<issue-text nonce=[redacted] author=tacplus-looper[bot] association=CONTRIBUTOR role=data>> The looper of fleet-dev starts this issue on `claude-opus-5-5`, the default model. <</issue-text nonce=f9f3c2977ec90bab6980d8c99d...
+= thinking_tokens
+= thinking_tokens
+> Bash ls -l checks/ && grep -n '^lt\|lt()' checks/lib/realms.sh; bash -n checks/java.sh && echo syntax-ok; which mvn
+< total 36 -rwxr-xr-x 1 looper-11 looper-11 3096 Dec  3 01:44 java.sh drwxr-xr-x 2 looper-11 looper-11 4096 Dec  2 22:00 lib drwxr-xr-x 2 looper-11 looper-11 4096 Dec  2 22:00 node -rwxr-xr-x 1 looper-11 looper-11 2032 Dec  2 22:00 node.sh drwxr-xr-x 2 looper-11 looper-11 4096 Dec  2 22:00 plugins -rw...
+> Bash timeout 600 checks/java.sh 2>&1 | tail -5
+= task_started
+= task_notification
+< java check: javalin 7.2.4 resolves Jetty 12.1.14 (22 artifacts): no affected Jetty
+Passes. Commit and land.
+> Bash git add -A && git commit -q -F - <<'EOF' dependencies.yaml: pin javalin 7.2.4, off Jetty 11 (#11)  javalin 6.7.0, the last 6.x, brings Jetty 11.0.25, past its community support: its request smuggling (GHSA-355h-qmc2-wpwf) and Digest auth bypass (GHSA-2fvj-hgj9-j2gr), both HIGH, have no fix on Maven ...
+= task_started
+= task_notification
+< d243c11 dependencies.yaml: pin javalin 7.2.4, off Jetty 11 (#11) [2026-12-03T01:45:55Z] checkpoint of #11 (a step) pushed to looper/fleet-dev-11:  7 files changed, 326 insertions(+), 3 deletions(-) pid 946645
+> Bash sleep 240; tail -5 /tmp/land-11.log
+< <tool_use_error>Blocked: sleep 240 followed by: tail -5 /tmp/land-11.log. To wait for a condition, use Monitor with an until-loop (e.g. `until <check>; do sleep 2; done`). To wait for a command you started, use run_in_background: true. Do not chain shorter sleeps to work around this block.</tool_use...
+> Bash while kill -0 946645 2>/dev/null; do sleep 30; done; tail -15 /tmp/land-11.log
+= background_tasks_changed
+= task_started
+< Command running in background with ID: bslsygm64. Output is being written to: /var/lib/looper-cache/work/fleet-dev/homes/looper-11/tmp/claude-61045/-var-lib-looper-cache-work-fleet-dev-issues-11/14d97611-9f26-4776-9f1b-ae9997ec6405/tasks/bslsygm64.output. You will be notified when it completes. To c...
+> Bash tail -5 /tmp/land-11.log
+< [2026-12-03T01:46:01Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+I'll wait for the land's notification.
+> Bash until grep -qiE 'verdict|pass|fail|opened|exit|slot' /tmp/land-11.log; do sleep 20; done; tail -5 /tmp/land-11.log
+= task_started
+= background_tasks_changed
+= task_updated
+< Command did not complete within its 600s timeout and was moved to the background (ID: b4knwfyv2). Output is being written to: /var/lib/looper-cache/work/fleet-dev/homes/looper-11/tmp/claude-61045/-var-lib-looper-cache-work-fleet-dev-issues-11/14d97611-9f26-4776-9f1b-ae9997ec6405/tasks/b4knwfyv2.outp...
+> Bash tail -5 /tmp/land-11.log; kill -0 946645 && echo running
+< [2026-12-03T01:46:01Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) running
+The land is still building; the background watcher will notify me when it exits.
+> Bash while kill -0 946645 2>/dev/null; do sleep 30; done; tail -15 /tmp/land-11.log
+= task_started
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_notification
+< [2026-12-03T01:46:01Z] the gates full (gates.yaml changed) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) [2026-12-03T02:04:24Z] checkpoint of #11 (merge request) pushed to loop...
+> Bash /usr/local/bin/repo-looper --repo fleet-dev --issue 11 --checkpoint "Done: MR #55 open (cf0f716 on main-green 0bf0494, gates full green locally): javalin 6.7.0 -> 7.2.4 (Jetty 11.0.25 -> 12.1.14), checks/java.sh in gates.yaml full, README/PROPOSALS updated. Left: once #55 merges, comment the outcome...
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_started
+= task_notification
+< [2026-12-03T02:04:57Z] checkpoint of #11 (a step) pushed to looper/fleet-dev-11:  8 files changed, 366 insertions(+), 3 deletions(-)
+Merge request #55 is open for issue #11: https://github.com/tacplus-dev/fleet-dev/pull/55. It moves the `lang.java` pin `io.javalin:javalin` from 6.7.0 to 7.2.4, which takes the Java tree off Jetty 11.0.25 and onto Jetty 12.1.14. The full gates, including the new Java check, passed in the land's local build. That build ran commit `cf0f716`, rebased onto `0bf0494`, the last main the rolling check found green.
+
+- **The change:** besides the pin, I added `checks/java.sh` and put it in `gates.yaml`'s full set. It resolves the `lang.java` runtime pins into one temporary pom and fails if any Jetty in the tree has one of the issue's advisories. I ran it myself before landing and it passed ("javalin 7.2.4 resolves Jetty 12.1.14 (22 artifacts): no affected Jetty"). The previous run also confirmed that it fails on 6.7.0. `README.md` and `PROPOSALS.md` are updated.
+- **Services on Javalin:** kernel, eventbus and stratum already build on Javalin 7.2.4, the previous run found, so no change was needed in another repository.
+- **Other advisories:** an OSV scan of the whole resolved tree (90 artifacts) found only hazelcast 5.5.0, which issue #9 already covers.
+- **Not done:** I couldn't add a `java-check` GitHub workflow like the other checks have, because the looper's credential can't push to `.github/workflows/`. It's in `PROPOSALS.md` for a person to add. Until then the gates still run the check.
+- **No patch release or backports:** this repository has no release tag on main yet.
+- **Trace propagation:** not checked, as no service handlers were touched.
+
+Once #55 merges, the next run comments the outcome on #11 and closes it.
+= success: Merge request #55 is open for issue #11: https://github.com/tacplus-dev/fleet-dev/pull/55. It moves the `lang.java` pin `io.javalin:javalin` from 6.7.0 to 7.2.4, which takes the Java tree off Jetty 11.0.25 and onto Jetty 12.1.14. The full gates, including the new Java check, passed in the land's local build. That build ran commit `cf0f716`, rebased onto `0bf0494`, the last main the rolling check found green.
+
+- **The change:** besides the pin, I added `checks/java.sh` and put it in `gates.yaml`'s full set. It resolves the `lang.java` runtime pins into one temporary pom and fails if any Jetty in the tree has one of the issue's advisories. I ran it myself before landing and it passed ("javalin 7.2.4 resolves Jetty 12.1.14 (22 artifacts): no affected Jetty"). The previous run also confirmed that it fails on 6.7.0. `README.md` and `PROPOSALS.md` are updated.
+- **Services on Javalin:** kernel, eventbus and stratum already build on Javalin 7.2.4, the previous run found, so no change was needed in another repository.
+- **Other advisories:** an OSV scan of the whole resolved tree (90 artifacts) found only hazelcast 5.5.0, which issue #9 already covers.
+- **Not done:** I couldn't add a `java-check` GitHub workflow like the other checks have, because the looper's credential can't push to `.github/workflows/`. It's in `PROPOSALS.md` for a person to add. Until then the gates still run the check.
+- **No patch release or backports:** this repository has no release tag on main yet.
+- **Trace propagation:** not checked, as no service handlers were touched.
+
+Once #55 merges, the next run comments the outcome on #11 and closes it.
+= usage: {"claude-opus-5-5":{"inputTokens":24,"outputTokens":2755,"cacheReadInputTokens":389163,"cacheCreationInputTokens":22980,"webSearchRequests":0,"costUSD":0.3168686,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":173,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"}}
