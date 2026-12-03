@@ -30,6 +30,17 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
+`lang.rust` pins jsonwebtoken 10.3.0 or later (GHSA-h395-gr6q-cpjc) and no rustls-pemfile, which is unmaintained
+(RUSTSEC-2025-0134): PEM is parsed with rustls-pki-types' `PemObject` (`rustls::pki_types::pem`), as the
+generated chassis does (tacplus-dev/tacplus#308). reqwest is 0.12.16 or later, whose rustls path no longer
+brings rustls-pemfile. `checks/rust.sh` denies both below their fix (#9). jsonwebtoken 10 has no crypto backend
+by default: a service that uses it enables one, `aws_lc_rs`, the provider rustls and the chassis already use
+(`jsonwebtoken = { workspace = true, features = ["aws_lc_rs"] }`), and the check builds it so.
+
+`lang.java` pins com.hazelcast:hazelcast 5.7.0 (GHSA-6v25-8wq6-xq4j, GHSA-w294-6q5q-53p8; #9), Apache-2.0 and
+built for Java 17. Moving a running Community Edition cluster from 5.5 across minors is a full restart, not a
+rolling upgrade (that is Enterprise only): members and clients move together.
+
 `build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.

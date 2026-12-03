@@ -33,6 +33,9 @@ the looper then marks it `promoted` or `declined` here with the date.
   For Rust, checks/rust.sh (#21) already resolves the `lang.rust` pins into a lockfile but only denies the
   crates named in it (pin-utils, RUSTSEC-2026-0441); running osv-scanner on that lockfile with the allow-list
   (#9's jsonwebtoken and rustls-pemfile, #13's unsafe-libyaml) would catch the next advisory (2026-11-05).
+  #9 (2026-12-02) moved jsonwebtoken past its advisory and dropped rustls-pemfile, and checks/rust.sh now denies
+  both below their fix, so the allow-list no longer needs them. The denylist found what a scan of the pins alone
+  would not: reqwest 0.12.15 brought rustls-pemfile back on its own, and needed 0.12.16 or later.
   The next one came: chrono's RUSTSEC-2026-0543 (unmaintained, assigned 2026-11-17, #28), which the build's
   security checks did not see because the repository has no Cargo.lock. `cargo-deny check advisories` on that
   lockfile (cargo-deny 0.20.2 already runs in the security checks) reports it along with #9's and #13's crates
@@ -53,6 +56,11 @@ the looper then marks it `promoted` or `declined` here with the date.
   advisories (GHSA-82r6-8w77-94w6, CRITICAL; GHSA-6q48-6c7w-9gw2, CRITICAL; GHSA-65pc-fj4g-8rjx). A pip
   resolve of the same floors gets anyio 4.16.0, certifi 2026.11.20 and idna 3.20, all of them fixed.
   The enricher's resolve does not match what an install gets, so the scan would file false findings.
+- **tacplus: crate features in `dependencies.yaml`** (2026-12-02, #9): `lang.rust` pins a crate's version but
+  not its features, so jsonwebtoken 10's crypto backend (none by default) is chosen by each service that uses it,
+  and only checks/rust.sh says which (`aws_lc_rs`). tacplus's own cross-test pins still have reqwest 0.12.15,
+  which brings the unmaintained rustls-pemfile into a resolve of them (RUSTSEC-2025-0134) even after
+  tacplus-dev/tacplus#308. A tacplus proposal, not a change here.
 - **tacplus: plugin dependencies in `dependencies.yaml`** (2026-11-02, #17): `lang.java.dependencies` pins a
   Maven plugin's version but cannot say what it runs on, so the plexus-utils 3.6.1 override under
   maven-shade-plugin is a convention each Java service's pom keeps by hand (docs/java-plugins.md). A way to
