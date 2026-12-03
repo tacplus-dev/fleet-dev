@@ -164,5 +164,17 @@ the looper then marks it `promoted` or `declined` here with the date.
 - **Move `@apollo/server` back to a `^` range** (2026-11-12, #26): it is pinned at 5.5.1 because 5.5.2 caps
   `@graphql-tools/utils` below 12.0.2. Watch apollographql/apollo-server for a release that lifts the cap
   (after #8232), and go back to `^` with that release as the floor.
+- **Relock `build/proto/dependencies.yaml` after #7 and #15** (2026-12-02, #7): `tacplus fleet build` writes it as
+  a copy of `dependencies.yaml` (#1), and #15 and #7 changed `dependencies.yaml` after #1's build: the copy still
+  has `tools.go: "1.23"`, Python `>=3.8` and #7's vulnerable Go pins. A run that can run `tacplus` relocks it; a
+  gate running `tacplus fleet build --check` would catch the next drift.
+- **A go-check workflow** (2026-12-02, #7): `checks/go.sh` runs in the full gates (`gates.yaml`), but not as a
+  GitHub workflow like the other four checks: the looper's credential may not push `.github/workflows/`. A person
+  adds `.github/workflows/go-check.yml`, `rust-check.yml`'s shape with one step, `checks/go.sh` (curl and coreutils
+  only, no Go toolchain).
+- **The services' `proto/dependencies.yaml` still have `go: "1.23"` and #7's Go pins** (2026-12-02, #7): the copies
+  in kernel, opa, gateway, stratum, eventbus, oauth, blobstore, messaging and mailbox pin x/crypto v0.47.0, x/net
+  v0.49.0 and grpc v1.78.0 (doppelganger: go 1.25, grpc v1.78.0; llmproxy: go 1.23). Like #20's Node floor, #7
+  moved only this file. If they are meant to follow it, they need the same raise (or to be synced from here).
 
 ## Promoted / declined
