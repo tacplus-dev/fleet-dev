@@ -25,11 +25,16 @@ Node every resolved package's `engines.node` allows and no line past its end of 
 release allows `@graphql-tools/utils` 12.0.2 or later. A service whose lockfile already has 5.5.2 can override
 `@graphql-tools/utils` to `^12.1.0` (npm `overrides`).
 
+`lang.java` pins Javalin 7 (#11): Javalin 6 is on Jetty 11, past its community support, whose request smuggling
+and Digest auth bypass (GHSA-355h-qmc2-wpwf, GHSA-2fvj-hgj9-j2gr, HIGH) have no fix on Maven Central. Javalin 7 is on
+Jetty 12, which has the fixes, and kernel, eventbus and stratum, the services on Javalin, already build on 7.2.4.
+`checks/java.sh` resolves the `lang.java` pins, the plugins left out, and fails on a Jetty those advisories affect.
+
 `lang.rust` pins hyper 1.9.0 or later, past the unmaintained pin-utils (RUSTSEC-2026-0441): `checks/rust.sh`
 resolves the `lang.rust` pins as exact versions and fails on any crate it denies (#21) or if they do not build
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
-`build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
+`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
