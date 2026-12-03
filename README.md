@@ -27,8 +27,10 @@ release allows `@graphql-tools/utils` 12.0.2 or later. A service whose lockfile 
 
 `lang.rust` pins hyper 1.9.0 or later, past the unmaintained pin-utils (RUSTSEC-2026-0441): `checks/rust.sh`
 resolves the `lang.rust` pins as exact versions and fails on any crate it denies (#21) or if they do not build
-together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
-`protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
+together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It denies
+pbjson-types, prost-wkt-types and prost-wkt, which pull the unmaintained chrono (RUSTSEC-2026-0543) and which the
+Rust tacplus 2.7 generates no longer uses (#35). `chrono` stays pinned for the services on the MCP path (rmcp
+requires it), which `security-exceptions.yaml` accepts until its expiry.
 
 `build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new

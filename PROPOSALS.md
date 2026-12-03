@@ -157,4 +157,20 @@ the looper then marks it `promoted` or `declined` here with the date.
   `@graphql-tools/utils` below 12.0.2. Watch apollographql/apollo-server for a release that lifts the cap
   (after #8232), and go back to `^` with that release as the floor.
 
+- **Drop the chrono pin and its exception when rmcp lets chrono go** (2026-12-02, #35): `lang.rust` keeps
+  `chrono: 0.4.43` only because rmcp (modelcontextprotocol/rust-sdk) requires it, with no feature to turn it off,
+  and oauth, messaging and mailbox resolve rmcp 3.4.1. `security-exceptions.yaml` accepts RUSTSEC-2026-0543 for
+  that pin until 2027-03-03. Once an rmcp release makes chrono optional, or no service uses rmcp, drop the pin and
+  the entry. Before the expiry, check whether rmcp has moved. If it hasn't, the decision needs renewing on a new
+  issue.
+- **oauth and mailbox still depend on prost-wkt-types themselves** (2026-12-02, #35): at their locked 0.1
+  commits, oauth's `Cargo.toml` has `prost-wkt-types = "0.7"` and mailbox's has `"0.7.1"`, and every Rust service's
+  `Cargo.lock` (gateway, llmproxy, messaging, oauth, mailbox) still resolves prost-wkt and chrono, because their
+  `tacplus.lock` pins 2.6.x. Moving them to tacplus 2.7+ and dropping that direct dependency is each service's own
+  change. This repository's `lang.rust` no longer pins it.
+- **rust-check workflow: drop the protoc install** (2026-12-03, #35): `.github/workflows/rust-check.yml` still
+  installs protobuf-compiler and its header says prost-wkt-types runs protoc. No `lang.rust` pin runs it since #35
+  (checks/rust.sh passes with `PROTOC=/bin/false`, and no longer checks for it). The looper's credential cannot
+  change workflows (no `workflows` permission), so a person has to delete that step and fix the comment.
+
 ## Promoted / declined
