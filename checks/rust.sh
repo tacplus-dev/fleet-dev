@@ -12,8 +12,18 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# Crates the resolved pins must not contain, each with its advisory.
-denied="pin-utils RUSTSEC-2026-0441"
+# Crates the resolved pins must not contain, each with its advisory and the version that fixes it: every
+# resolved version below it is denied, and every version of a crate with none (unmaintained ones, #9).
+denied="pin-utils RUSTSEC-2026-0441
+rustls-pemfile RUSTSEC-2025-0134
+jsonwebtoken GHSA-h395-gr6q-cpjc 10.3.0"
+
+# The crypto backend features the pins build with: jsonwebtoken 10 has none by default (#9), and aws_lc_rs is
+# the provider rustls and the generated chassis already use.
+features="jsonwebtoken aws_lc_rs"
+
+# lt <a> <b>: version a is below version b.
+lt() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }
 
 # The lang.rust.dependencies block, one "name = "=version"" per line.
 deps=$(awk '
@@ -26,18 +36,32 @@ deps=$(awk '
 
 mkdir -p "$tmp/src"
 echo 'fn main() {}' >"$tmp/src/main.rs"
-printf '[package]\nname = "rust-check"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n%s\n' "$deps" >"$tmp/Cargo.toml"
-(cd "$tmp" && cargo generate-lockfile --quiet)
 
-found=
-while read -r crate advisory; do
-	grep -q "^name = \"$crate\"$" "$tmp/Cargo.lock" || continue
-	echo "rust check: the lang.rust pins resolve $crate ($advisory):" >&2
-	(cd "$tmp" && cargo tree --quiet -e normal -i "$crate") >&2
-	found=1
-done <<<"$denied"
-[ -z "$found" ] || exit 1
-echo "rust check: the lang.rust pins resolve none of: $(cut -d' ' -f1 <<<"$denied" | xargs)"
+# resolve <deps>: write the check crate with these dependencies and resolve its lockfile, then fail, saying
+# which and through what, if it has a denied crate below its fix.
+resolve() {
+	local found= crate advisory fixed v
+	printf '[package]\nname = "rust-check"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n%s\n' "$1" >"$tmp/Cargo.toml"
+	(cd "$tmp" && cargo generate-lockfile --quiet)
+	while read -r crate advisory fixed; do
+		for v in $(awk -v n="name = \"$crate\"" '$0 == n { getline; gsub(/^version = "|"$/, ""); print }' "$tmp/Cargo.lock"); do
+			[ -z "$fixed" ] || lt "$v" "$fixed" || continue
+			echo "rust check: the lang.rust pins resolve $crate $v ($advisory${fixed:+, fixed in $fixed}):" >&2
+			(cd "$tmp" && cargo tree --quiet -e normal -i "$crate@$v") >&2
+			found=1
+		done
+	done <<<"$denied"
+	[ -z "$found" ]
+}
+
+# The pins as they are first, so that a denied pin fails on its advisory, not on a feature it predates; then
+# with the backend features, which may pull in more.
+resolve "$deps" || exit 1
+while read -r crate feature; do
+	deps=$(sed "s/^$crate = \(\"[^\"]*\"\)$/$crate = { version = \1, features = [\"$feature\"] }/" <<<"$deps")
+done <<<"$features"
+resolve "$deps" || exit 1
+echo "rust check: the lang.rust pins resolve none of: $(while read -r c _ f; do echo "$c${f:+ <$f}"; done <<<"$denied" | paste -sd, - | sed 's/,/, /g')"
 
 (cd "$tmp" && cargo check --quiet --keep-going) || { echo "rust check: the resolved lang.rust pins do not build" >&2; exit 1; }
 echo "rust check: the resolved lang.rust pins build"
