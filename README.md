@@ -30,6 +30,12 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
-`build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
+`tools.go` is 1.26 (#7): the `lang.go` pins past their Go vulnerability DB advisories (x/crypto v0.59.0, x/net
+v0.63.0, grpc v1.85.0) declare `go 1.26.0`. `checks/go.sh` fetches each pin's `go.mod` from proxy.golang.org and
+fails if its `go` directive is above `tools.go`, if a pin is below what another pin's `go.mod` requires of it
+(genproto, protobuf and x/sync are at what grpc v1.85.0 requires), or if OSV (ecosystem Go, the vuln.go.dev data
+govulncheck reads) has an advisory for a pin. It does not check the modules the pins pull in (#12).
+
+`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
