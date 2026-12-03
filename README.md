@@ -30,6 +30,9 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
+`lang.rust` reads YAML with `serde-saphyr`, as tacplus 2.7's generated Rust does (tacplus-dev/tacplus#320), not the
+deprecated `serde_yaml`, whose `unsafe-libyaml` is unmaintained (RUSTSEC-2024-0449): `checks/rust.sh` denies both (#13).
+
 `build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
