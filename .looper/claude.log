@@ -1,0 +1,70 @@
+= init
+= thinking_tokens
+= thinking_tokens
+> Bash git status --short && git diff && cat security-exceptions.yaml && git log --oneline -3 && /usr/local/bin/repo-looper --repo fleet-dev --issue-text 35 | tail -5
+= task_started
+= task_notification
+<  M PROPOSALS.md  M README.md  M checks/rust.sh  M dependencies.yaml ?? security-exceptions.yaml diff --git a/PROPOSALS.md b/PROPOSALS.md index 38e8cc8..61e04e7 100644 --- a/PROPOSALS.md +++ b/PROPOSALS.md @@ -165,4 +165,20 @@ the looper then marks it `promoted` or `declined` here with the date.    `...
+= thinking_tokens
+= thinking_tokens
+The work is intact. The commit is dated today, so the 90-day expiry becomes 2027-03-03. I'll update it, then commit and land.
+> Bash sed -i 's/expires: 2027-03-02/expires: 2027-03-03/' security-exceptions.yaml && sed -i 's/until 2027-03-02/until 2027-03-03/' PROPOSALS.md && grep -n 2027-03 security-exceptions.yaml PROPOSALS.md && git add -A && git commit -q -F - <<'EOF' Drop pbjson-types and prost-wkt-types; accept chrono for rmc...
+< security-exceptions.yaml:16:    expires: 2027-03-03 PROPOSALS.md:171:  that pin until 2027-03-03. Once an rmcp release makes chrono optional, or no service uses rmcp, drop the pin and 7af1fd2 Drop pbjson-types and prost-wkt-types; accept chrono for rmcp only (#35) 4095568
+> ToolSearch {"query":"select:Monitor","max_results":1}
+< 
+> Bash until ! kill -0 4095568 2>/dev/null; do sleep 5; done; tail -30 /tmp/land35.log
+= background_tasks_changed
+= task_started
+< Command running in background with ID: bhx72llml. Output is being written to: /var/lib/looper-cache/work/fleet-dev/homes/looper-35/tmp/claude-61061/-var-lib-looper-cache-work-fleet-dev-issues-35/73b8d0f5-5f06-4603-ad18-2b2d6cf019fb/tasks/bhx72llml.output. You will be notified when it completes. To c...
+> Bash sleep 60; cat /tmp/land35.log | tail -15
+< <tool_use_error>Blocked: sleep 60 followed by: cat /tmp/land35.log tail -15. To wait for a condition, use Monitor with an until-loop (e.g. `until <check>; do sleep 2; done`). To wait for a command you started, use run_in_background: true. Do not chain shorter sleeps to work around this block.</tool_...
+> Bash tail -15 /tmp/land35.log
+< [2026-12-03T01:42:39Z] the gates full (PROPOSALS.md matches no gate set) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+Land is running; I'll wait for its completion notification.
+> Monitor tail -n0 -f /tmp/land35.log | grep -E --line-buffered "slot|queue|verdict|pass|fail|red|green|exit|pull|error|conflict"
+= permission_denied
+< This Bash command contains multiple operations. The following part requires approval: tail -n0 -f /tmp/land35.log
+= thinking_tokens
+= thinking_tokens
+> Bash timeout 590 bash -c 'while kill -0 4095568 2>/dev/null; do sleep 10; done'; tail -8 /tmp/land35.log
+= task_started
+= task_notification
+< [2026-12-03T01:42:39Z] the gates full (PROPOSALS.md matches no gate set) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250)
+> Bash timeout 590 bash -c 'while kill -0 4095568 2>/dev/null; do sleep 10; done'; tail -8 /tmp/land35.log
+= task_started
+= task_notification
+< [2026-12-03T01:42:39Z] the gates full (PROPOSALS.md matches no gate set) on your commits rebased onto main-green 0bf0494, the last main the rolling check found green: a local build on this looper VM before the merge request opens (looper#250) [2026-12-03T01:59:46Z] checkpoint of #35 (merge request) ...
+= task_updated
+= task_notification
+= background_tasks_changed
+> Bash /usr/local/bin/repo-looper --repo fleet-dev --issue 35 --checkpoint "Done: merge request #53 open (7143635 on main-green 0bf0494, full gates green locally): dependencies.yaml drops pbjson-types and prost-wkt-types; checks/rust.sh denies them and prost-wkt (RUSTSEC-2026-0543), no protoc needed; secur...
+< [2026-12-03T01:59:58Z] checkpoint of #35 (a step) pushed to looper/fleet-dev-35:  8 files changed, 365 insertions(+), 12 deletions(-)
+The fix for #35 is up for review as merge request #53 (https://github.com/tacplus-dev/fleet-dev/pull/53). It's commit 7143635 on main-green 0bf0494, and the full gates passed in the local build before it opened.
+
+**What it changes:**
+- **`dependencies.yaml`:** removes `pbjson-types` and `prost-wkt-types` from `lang.rust`. The Rust that tacplus 2.7 and later generates doesn't use them, and the fleet is now on 2.8 (#1).
+- **`checks/rust.sh`:** now fails if the resolved pins contain `pbjson-types`, `prost-wkt-types` or `prost-wkt`, because they pull in chrono (RUSTSEC-2026-0543). It no longer needs `protoc`.
+- **`security-exceptions.yaml`** (new): keeps the `chrono` pin and records RUSTSEC-2026-0543 as accepted, as Jody decided. Three services use rmcp (oauth, messaging and mailbox), and rmcp has no feature that turns chrono off. The entry applies only to `dependencies.yaml` and expires on 2027-03-03, 90 days from the commit. The previous run had set 2027-03-02; I corrected it for today's commit date.
+- **`README.md` and `PROPOSALS.md`:** updated. PROPOSALS.md now lists three follow-ups:
+  - Drop the chrono pin and its exception once an rmcp release lets chrono go.
+  - oauth and mailbox still depend on `prost-wkt-types` directly, which is each service's own change.
+  - `.github/workflows/rust-check.yml` still installs protoc. The looper's credential has no `workflows` permission, so a person has to remove that step.
+
+No service handlers were touched, so the trace rule doesn't apply. Main has no release tag yet, so there is no patch to release and nothing to backport.
+
+The run ends here, checkpointed. Once #53 merges, the next run comments on #35 and closes it.
+= success: The fix for #35 is up for review as merge request #53 (https://github.com/tacplus-dev/fleet-dev/pull/53). It's commit 7143635 on main-green 0bf0494, and the full gates passed in the local build before it opened.
+
+**What it changes:**
+- **`dependencies.yaml`:** removes `pbjson-types` and `prost-wkt-types` from `lang.rust`. The Rust that tacplus 2.7 and later generates doesn't use them, and the fleet is now on 2.8 (#1).
+- **`checks/rust.sh`:** now fails if the resolved pins contain `pbjson-types`, `prost-wkt-types` or `prost-wkt`, because they pull in chrono (RUSTSEC-2026-0543). It no longer needs `protoc`.
+- **`security-exceptions.yaml`** (new): keeps the `chrono` pin and records RUSTSEC-2026-0543 as accepted, as Jody decided. Three services use rmcp (oauth, messaging and mailbox), and rmcp has no feature that turns chrono off. The entry applies only to `dependencies.yaml` and expires on 2027-03-03, 90 days from the commit. The previous run had set 2027-03-02; I corrected it for today's commit date.
+- **`README.md` and `PROPOSALS.md`:** updated. PROPOSALS.md now lists three follow-ups:
+  - Drop the chrono pin and its exception once an rmcp release lets chrono go.
+  - oauth and mailbox still depend on `prost-wkt-types` directly, which is each service's own change.
+  - `.github/workflows/rust-check.yml` still installs protoc. The looper's credential has no `workflows` permission, so a person has to remove that step.
+
+No service handlers were touched, so the trace rule doesn't apply. Main has no release tag yet, so there is no patch to release and nothing to backport.
+
+The run ends here, checkpointed. Once #53 merges, the next run comments on #35 and closes it.
+= usage: {"claude-opus-5-5":{"inputTokens":22,"outputTokens":3093,"cacheReadInputTokens":377131,"cacheCreationInputTokens":25484,"webSearchRequests":0,"costUSD":0.34124620000000006,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":349,"canonicalModel":"claude-opus-5-5","provider":"firstParty","costBasis":"list"}}
