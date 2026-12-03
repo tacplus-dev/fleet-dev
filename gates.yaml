@@ -2,5 +2,5 @@
 # and the build pipeline run, in the image build.lock pins, with no Docker and no credential. One set, full: the
 # checks of checks/, as the workflows of .github/workflows run them.
 full:
-  run: checks/node.sh && checks/plugins.sh && checks/shade.sh && checks/rust.sh
+  run: checks/node.sh && checks/plugins.sh && checks/shade.sh && checks/rust.sh && checks/testidp.sh
   minutes: 30
