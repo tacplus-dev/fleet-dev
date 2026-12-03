@@ -53,6 +53,15 @@ the looper then marks it `promoted` or `declined` here with the date.
   advisories (GHSA-82r6-8w77-94w6, CRITICAL; GHSA-6q48-6c7w-9gw2, CRITICAL; GHSA-65pc-fj4g-8rjx). A pip
   resolve of the same floors gets anyio 4.16.0, certifi 2026.11.20 and idna 3.20, all of them fixed.
   The enricher's resolve does not match what an install gets, so the scan would file false findings.
+- **A go-check workflow for checks/go.sh** (2026-12-02, #12): #12 added `checks/go.sh` to `gates.yaml`, but
+  not the `.github/workflows/go-check.yml` the other checks have: origin refuses the looper's credential any
+  change under `.github/workflows/` (no `workflows` permission). A person adds it: checkout, `actions/setup-go`
+  (`d8cbb8045d7f43706b9177cceb36c1f91a6644d5`, v7.1.0) with `go-version: "1.26"`, then `checks/go.sh`, on push
+  to main and on pull requests, as rust-check.yml does.
+- **checks/go.sh: floor the next Go advisory too** (2026-12-02, #12): it fails on a static list of modules
+  below their fix, as checks/rust.sh denies crates. The next advisory in the `lang.go` graph needs a line there,
+  or the OSV scan above. Its floor pins (go-jose/v4, quic-go, xz) can go once a pinned module asks for a fixed
+  version of each (xz: dsnet/compress 0.0.1 is still its newest release).
 - **tacplus: plugin dependencies in `dependencies.yaml`** (2026-11-02, #17): `lang.java.dependencies` pins a
   Maven plugin's version but cannot say what it runs on, so the plexus-utils 3.6.1 override under
   maven-shade-plugin is a convention each Java service's pom keeps by hand (docs/java-plugins.md). A way to
