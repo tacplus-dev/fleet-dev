@@ -30,6 +30,11 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
-`build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
+`lang.python` floors urllib3 2.8.0, cryptography 50.0.0, requests 2.33.0 and strawberry-graphql 0.327.2, past
+their advisories, all on Python 3.10 or later (`tools.python`, #15): `checks/python.sh` resolves the floors as
+exact versions for the lowest Python `tools.python` admits (pip checks each package's `Requires-Python`) and
+fails on any resolved package below the fix of an advisory it denies. It needs `python3` with pip.
+
+`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.

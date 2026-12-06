@@ -13,6 +13,11 @@ the looper then marks it `promoted` or `declined` here with the date.
   Filed as a bug, #42 (2026-12-02, nightly scan): `2.8` is `20261202-7b5a97d` (sha256:94122edc…) today, and
   tacplus-dev/tacplus#1205 reports release/2.7's build red at 1ce1c7b, tonight's 2.7 relock target. A move to the
   next line still needs an issue each time; a relock that follows the latest line, not the pinned one, would not.
+- **CI: a python-check workflow for checks/python.sh** (2026-12-02, #8): #8 adds `checks/python.sh` to `gates.yaml`'s
+  full set, but not its GitHub workflow, as the node, plugins, shade and rust checks have: the looper's App has no
+  `workflows` permission, so origin refuses it any change under `.github/workflows/`. A person adds
+  `.github/workflows/python-check.yml`, the rust-check one with `actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065`
+  (v5.6.0, `python-version: "3.13"`) in place of the protoc step and `run: checks/python.sh`.
 - **CI: an advisory scan of the resolved dependency trees** (2026-10-28, #10): a workflow that resolves the
   `lang.*` pins in `dependencies.yaml` (for Java, a throwaway `pom.xml` and `mvn dependency:list`, plugins
   excluded) and queries OSV (`https://api.osv.dev/v1/querybatch`) for the resolved artifacts, transitive ones
