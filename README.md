@@ -32,10 +32,13 @@ GHSA-2fvj-hgj9-j2gr) are unavailable on Maven Central for that line. Javalin 7.2
 Hazelcast. Moving a Hazelcast Community Edition cluster from 5.5 to the 5.7.0 pin requires a full restart,
 with members and clients upgraded together (#9).
 
-`lang.rust` pins hyper 1.9.0 or later, past the unmaintained pin-utils (RUSTSEC-2026-0441): `checks/rust.sh`
-resolves the `lang.rust` pins as exact versions and fails on any crate it denies (#21) or if they do not build
-together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
-`protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
+`checks/rust.sh` resolves the `lang.rust` pins as exact versions (#21) and builds them together with
+`cargo check` (#22). Hyper 1.9.0 or later avoids pin-utils, and toml 0.8.23 builds against a fresh
+toml_edit. The check denies every version of pin-utils and rustls-pemfile because both are unmaintained. It denies
+jsonwebtoken below 10.3.0 (GHSA-h395-gr6q-cpjc) and builds it with the `aws_lc_rs` crypto backend (#9).
+It also denies the archived serde_yaml and its unmaintained unsafe-libyaml dependency (#13), and
+pbjson-types, prost-wkt-types and prost-wkt because they pull chrono. Only the direct chrono pin remains
+for services that use rmcp. `security-exceptions.yaml` records that exception for RUSTSEC-2026-0543 (#35).
 
 `tools.go` is Go 1.26, the highest `go` directive in the graph of the 23 `lang.go` pins (#7).
 Three pins set transitive floors (#12). grpc v1.85.0 needs the go-jose/v4 floor at v4.1.6, gin v1.12.0

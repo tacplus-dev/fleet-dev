@@ -30,13 +30,11 @@ the looper then marks it `promoted` or `declined` here with the date.
   maven-compiler-plugin 3.16.0's 4.0.3, and it is vulnerable to the same GHSA-6fmv-xxpf-w3cw.
   `dependency:resolve-plugins` lists a plugin's own pom dependencies, not a service pom's override of them
   (docs/java-plugins.md, #17): the scan needs the allow-list for those, or reads the realm from `mvn -X`.
-  For Rust, checks/rust.sh (#21) already resolves the `lang.rust` pins into a lockfile but only denies the
-  crates named in it (pin-utils, RUSTSEC-2026-0441); running osv-scanner on that lockfile with the allow-list
-  (#9's jsonwebtoken and rustls-pemfile, #13's unsafe-libyaml) would catch the next advisory (2026-11-05).
-  The next one came: chrono's RUSTSEC-2026-0543 (unmaintained, assigned 2026-11-17, #28), which the build's
-  security checks did not see because the repository has no Cargo.lock. `cargo-deny check advisories` on that
-  lockfile (cargo-deny 0.20.2 already runs in the security checks) reports it along with #9's and #13's crates
-  (2026-11-18, nightly scan).
+  For Rust, run osv-scanner and `cargo-deny check advisories` on the lockfile checks/rust.sh resolves (#21).
+  The denylist caught rustls-pemfile through reqwest 0.12.15 even after the direct pin was removed (#9).
+  A scan also finds advisories outside the denylist. Both scanners found three on serde_json 1.0.149,
+  fixed in 1.0.157 (2026-12-10). The fixes for #9 and #13 need no exception. Apply the exception in
+  `security-exceptions.yaml` to the chrono pin in `dependencies.yaml` for the rmcp path (#28, #35).
   For TypeScript, checks/node.sh already resolves both trees (latest and floors) into lockfiles. An
   `npm audit --package-lock-only` of each would have caught #26 the day it appeared (2026-11-12, nightly scan).
   @apollo/server 5.5.2, released the day before, caps @graphql-tools/utils at 12.0.1 (GHSA-c4qx-w738-7hr3,
@@ -57,6 +55,10 @@ the looper then marks it `promoted` or `declined` here with the date.
   `dependency:list` found no advisories in the 90 resolved artifacts (2026-12-10).
 - **Javalin 7.3.0** (2026-12-10, #11): kernel and stratum build on the 7.2.4 pin. Move the pin with the
   services when they take 7.3.0, which resolves Jetty 12.1.15 and still supports Java 17.
+- **tacplus: crate features in `dependencies.yaml`** (2026-12-10, #9): let `lang.rust` name the features
+  a service needs with a pinned crate. jsonwebtoken 10 needs a crypto backend and has none by default.
+  checks/rust.sh selects `aws_lc_rs`. A feature on the pin would let tacplus carry that choice into the
+  generated manifests.
 - **tacplus: plugin dependencies in `dependencies.yaml`** (2026-11-02, #17): `lang.java.dependencies` pins a
   Maven plugin's version but cannot say what it runs on, so the plexus-utils 3.6.1 override under
   maven-shade-plugin is a convention each Java service's pom keeps by hand (docs/java-plugins.md). A way to
@@ -179,5 +181,13 @@ the looper then marks it `promoted` or `declined` here with the date.
 - **Floor the next Go advisory in `checks/go.sh`** (2026-12-10, #12). Query OSV over the selected modules,
   including GHSA entries without a Go advisory ID. Add the affected module and its fixed version to the
   check. Retire a transitive floor pin once its parent requires a fixed version and the graph stays clean.
+
+- **Drop the chrono pin and its exception when rmcp lets chrono go** (2026-12-10, #35): oauth and mailbox
+  resolve rmcp 3.9.0 and messaging resolves 3.4.1. Both releases require chrono. Drop the pin and the
+  entry in `security-exceptions.yaml` when the services can use rmcp without chrono or stop using rmcp.
+  Review the service lockfiles before the exception expires on 2027-03-10.
+- **Refresh messaging's generated protobuf crates** (2026-12-10, #35): oauth and mailbox have dropped
+  prost-wkt-types. Messaging's `Cargo.lock` still resolves it through messaging-model-types and service_im.
+  Move messaging past tacplus 2.6.1 and relock it to drop those paths to chrono.
 
 ## Promoted / declined

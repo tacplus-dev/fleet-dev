@@ -1,0 +1,9 @@
+# The security findings fleet-dev accepts (#35).
+# Jody kept the chrono pin for the rmcp path (#35, 2026-11-26). RustSec lists chrono as unmaintained
+# with no patched version. Drop the pin and this entry when the fleet no longer needs chrono for rmcp.
+exceptions:
+  - id: RUSTSEC-2026-0543
+    reason: "rmcp (modelcontextprotocol/rust-sdk) requires chrono with no feature to turn it off. No other lang.rust pin pulls chrono (#35)."
+    decided_by: jodydadescott
+    expires: 2027-03-10
+    where: dependencies.yaml

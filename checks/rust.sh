@@ -1,19 +1,33 @@
 #!/usr/bin/env bash
-# The Rust resolve check (#21): resolve the lang.rust pins of dependencies.yaml, each as an exact version,
-# check that the lockfile has none of the crates RustSec flags that the pins must not pull, and that the
-# resolved pins build together (#22), which needs protoc: prost-wkt-types runs it in its build script (#23).
+# The Rust resolve check (#21): resolve the lang.rust pins of dependencies.yaml as exact versions.
+# Check the lockfile for denied crates (#9, #13, #35) and build the pins together (#22).
+# No pin runs protoc since prost-wkt-types left lang.rust (#35).
 set -euo pipefail
-if [ -n "${PROTOC:-}" ]; then
-	[ -x "$PROTOC" ] || { echo "rust check: PROTOC=$PROTOC is not an executable protoc" >&2; exit 1; }
-else
-	command -v protoc >/dev/null || { echo "rust check: needs protoc on PATH or in PROTOC (prost-wkt-types builds with it)" >&2; exit 1; }
-fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# Crates the resolved pins must not contain, each with its advisory.
-denied="pin-utils RUSTSEC-2026-0441"
+# Each entry is a crate, its advisory and an optional fixed release. Without a fix, deny every version.
+# serde_yaml is archived (#13). The three protobuf crates bring chrono outside the rmcp exception (#35).
+denied="pin-utils RUSTSEC-2026-0441
+jsonwebtoken GHSA-h395-gr6q-cpjc 10.3.0
+rustls-pemfile RUSTSEC-2025-0134
+serde_yaml deprecated
+unsafe-libyaml RUSTSEC-2024-0449
+pbjson-types RUSTSEC-2026-0543
+prost-wkt-types RUSTSEC-2026-0543
+prost-wkt RUSTSEC-2026-0543"
+
+# below_fix <version> <fixed release>: ignore build metadata. A prerelease precedes its release.
+below_fix() {
+	local version=${1%%+*} release
+	release=${version%%-*}
+	if [ "$release" = "$2" ]; then
+		[ "$version" != "$release" ]
+	else
+		[ "$(printf '%s\n%s\n' "$release" "$2" | sort -V | head -1)" = "$release" ]
+	fi
+}
 
 # The lang.rust.dependencies block, one "name = "=version"" per line.
 deps=$(awk '
@@ -26,18 +40,38 @@ deps=$(awk '
 
 mkdir -p "$tmp/src"
 echo 'fn main() {}' >"$tmp/src/main.rs"
-printf '[package]\nname = "rust-check"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n%s\n' "$deps" >"$tmp/Cargo.toml"
-(cd "$tmp" && cargo generate-lockfile --quiet)
+cd "$tmp"
 
-found=
-while read -r crate advisory; do
-	grep -q "^name = \"$crate\"$" "$tmp/Cargo.lock" || continue
-	echo "rust check: the lang.rust pins resolve $crate ($advisory):" >&2
-	(cd "$tmp" && cargo tree --quiet -e normal -i "$crate") >&2
-	found=1
-done <<<"$denied"
-[ -z "$found" ] || exit 1
-echo "rust check: the lang.rust pins resolve none of: $(cut -d' ' -f1 <<<"$denied" | xargs)"
+# Check the plain pins first so jsonwebtoken 9 fails on its advisory. Check again with the backend enabled.
+resolve() {
+	local crate advisory fixed versions version found=
+	printf '[package]\nname = "rust-check"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n%s\n' "$1" >Cargo.toml
+	cargo generate-lockfile --quiet
+	while read -r crate advisory fixed; do
+		versions=$(awk -F'"' -v crate="$crate" '/^name = / { name = $2 } /^version = "/ && name == crate { print $2 }' Cargo.lock)
+		for version in $versions; do
+			[ -z "$fixed" ] || below_fix "$version" "$fixed" || continue
+			echo "rust check: the lang.rust pins resolve $crate $version ($advisory${fixed:+, fixed in $fixed}):" >&2
+			cargo tree --locked --quiet --target all -e normal,build -i "$crate@$version" >&2
+			found=1
+		done
+	done <<<"$denied"
 
-(cd "$tmp" && cargo check --quiet --keep-going) || { echo "rust check: the resolved lang.rust pins do not build" >&2; exit 1; }
+	# Check every dependency edge in the lockfile, including target-specific dependencies (#35).
+	awk -F'"' '/^name = / { package = $2 }
+		/^ "chrono[ "]/ && package != "rust-check" {
+			print "rust check: " package " pulls chrono outside the rmcp exception (RUSTSEC-2026-0543)" > "/dev/stderr"
+			found = 1
+		}
+		END { exit found }' Cargo.lock || found=1
+	[ -z "$found" ]
+}
+
+resolve "$deps"
+# jsonwebtoken 10 needs a crypto backend. The generated chassis and rustls use aws-lc-rs (#9).
+deps=$(sed 's/^jsonwebtoken = \(".*"\)$/jsonwebtoken = { version = \1, features = ["aws_lc_rs"] }/' <<<"$deps")
+resolve "$deps"
+echo "rust check: the lang.rust pins resolve no denied crate versions"
+
+cargo check --locked --quiet --keep-going || { echo "rust check: the resolved lang.rust pins do not build" >&2; exit 1; }
 echo "rust check: the resolved lang.rust pins build"
