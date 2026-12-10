@@ -3,6 +3,11 @@
 The deployment repo of the dev fleet: the small cluster the new design is proven on, with
 doppelganger as the first service built outside the platform tree.
 
+It is becoming the test fleet of tacplus-dev (#3): every service in a throwaway cluster for each run, with
+its own OIDC provider, and the end-to-end suite run against it. [docs/test-fleet.md](docs/test-fleet.md) is
+the design and each part's state. The first part is the test IdP, [testidp/](testidp/README.md), which
+`checks/testidp.sh` tests.
+
 `fleet.yaml` names the registries this fleet trusts, the tacplus floor, and every service the
 fleet runs with the repo implementing it. `dependencies.yaml` holds the language and tool pins for
 everything generated from the fleet's merged protos. `tacplus fleet build` resolves it all and

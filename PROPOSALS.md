@@ -189,5 +189,20 @@ the looper then marks it `promoted` or `declined` here with the date.
 - **Refresh messaging's generated protobuf crates** (2026-12-10, #35): oauth and mailbox have dropped
   prost-wkt-types. Messaging's `Cargo.lock` still resolves it through messaging-model-types and service_im.
   Move messaging past tacplus 2.6.1 and relock it to drop those paths to chrono.
+- **The test fleet's next parts** (2026-12-02, #3): #3's first change is the test IdP (`testidp/`) and the design,
+  docs/test-fleet.md. Its next runs bring the deploy tree (the operator built against `build/proto`, its render with
+  deploymentproxy and the tenants), the cluster job (kind on the autoscaled runner), the suite, and the triggers.
+  Also `fleet.yaml`'s missing services: tenantecho (the service-to-service case), coop and pigeon, and redo.
+  #3 lists letsencrypt "in a test mode", but Jody took it out of the fleet on #1 (2026-11-07): certificates come
+  from the pipeline, and here from the run's CA.
+- **seatrials' test IdP could be this one** (2026-12-02, #3): tacplus-dev/fleet-seatrials `test-idp/` is Keycloak,
+  and its Test Apple uses a static secret, because Keycloak does not take Apple's ES256 client-secret JWT. Its JWKS
+  always names `alg`, and it has one issuer per realm. So seatrials cannot test oauth's Apple path, its JWKS
+  without `alg`, or its `issuer_template` against the test IdP. `testidp/` produces all three. seatrials would
+  still need TLS in front of it (its haproxy) and the removed-user case (`gone@personal.test`), which `testidp/`
+  does not have yet. That is a seatrials feature, for its looper to propose.
+- **The test IdP's own image, published** (2026-12-02, #3): the planned cluster job builds `testidp/Dockerfile` for each
+  run. If seatrials or fleetbox take it up, a release workflow publishing it to ghcr, public, by tag, would save
+  each of them the build.
 
 ## Promoted / declined
