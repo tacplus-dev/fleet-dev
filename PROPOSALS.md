@@ -156,6 +156,8 @@ the looper then marks it `promoted` or `declined` here with the date.
   llmproxy's looper proposed the same on tacplus-dev/llmproxy#56, so it may be better decided once for every
   tacplus-dev repository. The PRs would touch `.github/workflows/`, so they need `workflows` permission
   (tacplus-dev/looper#115).
+  #47 (2026-12-10) deleted the four check workflows, the ones with action pins; `planning-files.yml` calls a
+  reusable workflow and pins no action, so nothing is left here for this to move once #47 lands.
 - **Audit the lang.typescript trees in checks/node.sh** (2026-11-12, #26): with no lockfile here, the build's
   security checks did not see that `@apollo/server` 5.5.2 pulled in `@graphql-tools/utils` 12.0.1
   (GHSA-c4qx-w738-7hr3, HIGH). checks/node.sh already resolves both trees (latest and floors); an

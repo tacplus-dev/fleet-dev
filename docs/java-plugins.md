@@ -196,7 +196,7 @@ Both checks read every plugin class realm of their run from `mvn -X` (`checks/li
 default-lifecycle plugins' included, and fail if any includes a plexus-utils under GHSA-6fmv-xxpf-w3cw (below
 3.6.1, or 4.0.0 to 4.0.2), a commons-io below 2.14.0 or an aircompressor below 2.0.3.
 
-`checks/shade.sh` (CI: `.github/workflows/shade-check.yml`) builds `checks/shade`, a jar shaded the way
+`checks/shade.sh` (the `shade` set of `gates.yaml`, #47) builds `checks/shade`, a jar shaded the way
 the services shade theirs and with this override, at the shade, compiler and gson versions
 `dependencies.yaml` pins, and with clean, resources, jar, install and deploy at their pins and overrides. It
 runs `clean deploy`, to a scratch `file://` repository, so that the install and deploy realms are read too
@@ -211,7 +211,7 @@ shade check: maven-shade-plugin 3.6.1 on plexus-utils 3.6.1, compiler 3.16.0, gs
 
 It needs Maven 3.6.3 or later (maven-compiler-plugin 3.16.0) and a JDK 17 or later.
 
-`checks/plugins.sh` (CI: `.github/workflows/plugins-check.yml`) runs `clean validate` in `checks/plugins`:
+`checks/plugins.sh` (the `plugins` set of `gates.yaml`, #47) runs `clean validate` in `checks/plugins`:
 clean and a goal of each of antrun (with the override), exec and build-helper, at the versions
 `dependencies.yaml` pins. It fails unless every one of them ran:
 

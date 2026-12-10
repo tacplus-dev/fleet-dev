@@ -33,3 +33,8 @@ together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fr
 `build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
+
+The build pipeline is this repository's CI (#47, tacplus-dev/looper#18): each check of `checks/` is a set of
+`gates.yaml`, run when its own files change, and `full` runs them all, on any change to `dependencies.yaml` or
+`build.lock` and on every nightly build. The GitHub workflows that ran the four checks are gone; only
+`planning-files.yml` is left, until the build pipeline's security job runs `planning-files-check` (looper#18).
