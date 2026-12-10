@@ -166,5 +166,14 @@ the looper then marks it `promoted` or `declined` here with the date.
 - **Move `@apollo/server` back to a `^` range** (2026-11-12, #26): it is pinned at 5.5.1 because 5.5.2 caps
   `@graphql-tools/utils` below 12.0.2. Watch apollographql/apollo-server for a release that lifts the cap
   (after #8232), and go back to `^` with that release as the floor.
+- **Relock `build/proto/dependencies.yaml`** (2026-12-10, #7, #12). The copy from the fleet build (#1)
+  still has Go 1.23, x/crypto v0.47.0 and Python >=3.8. Run `tacplus fleet build` to carry the Go pins
+  and the Python floor (#15) into the merged tree.
+- **Sync the Go pins in the services' `proto/dependencies.yaml` copies** (2026-12-10, #7, #12). Kernel,
+  opa, gateway, stratum, eventbus, oauth, blobstore, messaging and mailbox still have Go 1.23 and
+  grpc v1.78.0. Doppelganger has Go 1.25 and the same grpc pin. Update the copies that follow this fleet.
+- **Floor the next Go advisory in `checks/go.sh`** (2026-12-10, #12). Query OSV over the selected modules,
+  including GHSA entries without a Go advisory ID. Add the affected module and its fixed version to the
+  check. Retire a transitive floor pin once its parent requires a fixed version and the graph stays clean.
 
 ## Promoted / declined

@@ -30,7 +30,14 @@ resolves the `lang.rust` pins as exact versions and fails on any crate it denies
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs
 `protoc` on PATH (or `PROTOC`), which prost-wkt-types runs in its build script (#23).
 
-`build.lock` pins the image the gates (`gates.yaml`: the four checks) run in, by digest, so the build pipeline
+`tools.go` is Go 1.26, the highest `go` directive in the graph of the 23 `lang.go` pins (#7).
+Three pins set transitive floors (#12). grpc v1.85.0 needs the go-jose/v4 floor at v4.1.6, gin v1.12.0
+the quic-go floor at v0.59.1, and dsnet/compress v0.0.1 the xz floor at v0.5.17. A floor holds only while
+the service keeps it in its graph. `go mod tidy` can drop an unused require. `checks/go.sh` verifies every
+pin resolves as written, checks the Go directives and recorded advisory floors, and builds the pins together.
+The tidied graph also includes rsc.io/pdf v0.1.1 through the x/arch specification tools (GO-2026-5781, no fix).
+
+`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
 

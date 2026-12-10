@@ -3,7 +3,7 @@
 # is a set of its own (#47: they replace the workflows of .github/workflows), called for by its own files; full runs
 # them all, and the pins they all read (dependencies.yaml) and the image (build.lock) call for it.
 full:
-  run: checks/node.sh && checks/plugins.sh && checks/shade.sh && checks/rust.sh
+  run: checks/node.sh && checks/plugins.sh && checks/shade.sh && checks/rust.sh && checks/go.sh
   minutes: 30
   paths: [/dependencies.yaml, /build.lock]
 node:
