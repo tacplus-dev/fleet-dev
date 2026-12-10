@@ -25,6 +25,13 @@ Node every resolved package's `engines.node` allows and no line past its end of 
 release allows `@graphql-tools/utils` 12.0.2 or later. A service whose lockfile already has 5.5.2 can override
 `@graphql-tools/utils` to `^12.1.0` (npm `overrides`).
 
+`lang.java` pins Javalin 7.2.4, which kernel, eventbus and stratum already build on (#11). Javalin 6 brings Jetty 11,
+past community support. Its request smuggling and Digest auth bypass fixes (GHSA-355h-qmc2-wpwf,
+GHSA-2fvj-hgj9-j2gr) are unavailable on Maven Central for that line. Javalin 7.2.4 brings Jetty 12.1.14.
+`checks/java.sh` resolves the runtime pins with the Maven plugins left out and fails on an affected Jetty or
+Hazelcast. Moving a Hazelcast Community Edition cluster from 5.5 to the 5.7.0 pin requires a full restart,
+with members and clients upgraded together (#9).
+
 `lang.rust` pins hyper 1.9.0 or later, past the unmaintained pin-utils (RUSTSEC-2026-0441): `checks/rust.sh`
 resolves the `lang.rust` pins as exact versions and fails on any crate it denies (#21) or if they do not build
 together (`cargo check`, #22: toml 0.8.23, as 0.8.22 does not build against a fresh toml_edit). It needs

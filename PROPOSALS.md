@@ -53,6 +53,10 @@ the looper then marks it `promoted` or `declined` here with the date.
   advisories (GHSA-82r6-8w77-94w6, CRITICAL; GHSA-6q48-6c7w-9gw2, CRITICAL; GHSA-65pc-fj4g-8rjx). A pip
   resolve of the same floors gets anyio 4.16.0, certifi 2026.11.20 and idna 3.20, all of them fixed.
   The enricher's resolve does not match what an install gets, so the scan would file false findings.
+  For Java, `checks/java.sh` already resolves the runtime tree (#11, #9). An OSV querybatch over its
+  `dependency:list` found no advisories in the 90 resolved artifacts (2026-12-10).
+- **Javalin 7.3.0** (2026-12-10, #11): kernel and stratum build on the 7.2.4 pin. Move the pin with the
+  services when they take 7.3.0, which resolves Jetty 12.1.15 and still supports Java 17.
 - **tacplus: plugin dependencies in `dependencies.yaml`** (2026-11-02, #17): `lang.java.dependencies` pins a
   Maven plugin's version but cannot say what it runs on, so the plexus-utils 3.6.1 override under
   maven-shade-plugin is a convention each Java service's pom keeps by hand (docs/java-plugins.md). A way to
