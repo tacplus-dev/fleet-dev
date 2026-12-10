@@ -30,3 +30,7 @@ testidp:
   run: checks/testidp.sh
   minutes: 10
   paths: [/checks/testidp.sh, /testidp/]
+go:
+  run: checks/go.sh
+  minutes: 5
+  paths: [/checks/go.sh]

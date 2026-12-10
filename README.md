@@ -52,11 +52,12 @@ the service keeps it in its graph. `go mod tidy` can drop an unused require. `ch
 pin resolves as written, checks the Go directives and recorded advisory floors, and builds the pins together.
 The tidied graph also includes rsc.io/pdf v0.1.1 through the x/arch specification tools (GO-2026-5781, no fix).
 
-`build.lock` pins the image the gates (`gates.yaml`: the five checks) run in, by digest, so the build pipeline
+`build.lock` pins the image the gates (`gates.yaml`: the checks of `checks/`) run in, by digest, so the build pipeline
 (tacplus-dev/build) builds this repository with no Docker (#24). Moving it is a change like any other: a new
 `build_image:` digest, landed on the full gates.
 
 The build pipeline is this repository's CI (#47, tacplus-dev/looper#18): each check of `checks/` is a set of
 `gates.yaml`, run when its own files change, and `full` runs them all, on any change to `dependencies.yaml` or
-`build.lock` and on every nightly build. The GitHub workflows that ran the four checks are gone; only
-`planning-files.yml` is left, until the build pipeline's security job runs `planning-files-check` (looper#18).
+`build.lock` and on every nightly build. The GitHub workflows that ran the four checks stay until a GitLab build of each
+set is linked as their equivalent (Jody, 2026-12-10: parity before removal); `planning-files.yml` stays until the build
+pipeline's security job runs `planning-files-check` (looper#18).
