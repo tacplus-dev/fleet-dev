@@ -3,7 +3,7 @@ tacplus: "2.8"
 images: source
 registries:
     - repo: https://github.com/tacplus-dev/registry.git
-      commit: 43035bd0c211c38702025138a5fb474a5682a251
+      commit: 57d5c6a133e0ac8ef591f513a00496ca548101ae
 services:
     - name: kernel
       id: 8
@@ -119,6 +119,6 @@ services:
         - stratum
       inputs_digest: 63cc3391d9c5661641ce293bc5ac51ff846d5cbc1abc49c9a3af81c557b01795
 launcher:
-    version: 0.1.0
+    version: 0.1.1
     repo: https://github.com/tacplus-dev/launcher.git
-    commit: 0e139cac8c43e9c98508052337d147eee0e8d493
+    commit: 50b47a53ac6e3d1612d4a6f536fc83eca91a2dca
