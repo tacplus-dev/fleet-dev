@@ -2,10 +2,6 @@
 registries:
     - https://github.com/tacplus-dev/registry.git
 services:
-    - name: blobstore
-      id: 58
-      contract: https://github.com/tacplus-dev/blobstore.git
-      visibility: public
     - name: doppelganger
       id: 101
       contract: https://github.com/tacplus-dev/doppelganger.git

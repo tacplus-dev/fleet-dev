@@ -13,7 +13,7 @@ This page is the design, with each part's state. It grows as the parts land.
 | Part | Where | State |
 | --- | --- | --- |
 | The test IdP | [`testidp/`](../testidp/README.md) | **Done.** Our own OIDC provider, with Google, Microsoft (no JWKS `alg`, an issuer per directory) and Apple (ES256 client-secret JWT, `form_post`) realms, and the suite's users. Tested by `checks/testidp.sh`. |
-| The fleet | `fleet.yaml`, `fleet.lock`, `build/proto` | Eleven services on the 0.1 release line, with a tacplus 2.8 floor (#1). Still to add: tenantecho, coop and pigeon, redo, and people once it ships. The tenants `alpha` and `beta`, and the reserved `people` (00000001) and `restore` (00000002), go in the deploy tree. |
+| The fleet | `fleet.yaml`, `fleet.lock`, `build/proto` | Ten services on the 0.1 release line, with a tacplus 2.8 floor (#1); blobstore is not in 3.0 (tacplus-dev/operator#105). Still to add: tenantecho, coop and pigeon, redo, and people once it ships. The tenants `alpha` and `beta`, and the reserved `people` (00000001) and `restore` (00000002), go in the deploy tree. |
 | The deploy tree | `deploy/` (to come) | The operator built from the library against `build/proto`, and its render of the fleet with deploymentproxy (formerly nsproxy). It follows seatrials' `deploy/` (tacplus-dev/fleet-seatrials), less what a throwaway cluster does not need: Secret Manager, WIF, Cloud Build, and the Google client. |
 | The cluster job | `ci/` (to come) | Makes a cluster, builds and loads the images, deploys, runs the suite, deletes the cluster. |
 | The suite | `e2e/` (to come) | The cases below, each a named test with a pass or a fail, reported as JUnit. |
